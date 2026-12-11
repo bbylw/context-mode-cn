@@ -170,7 +170,7 @@ export function Home() {
             </Reveal>
 
             <Reveal delay={90}>
-              <h1 className="mt-7 text-[2.6rem] leading-[1.08] font-black tracking-tight text-white sm:text-6xl lg:text-7xl">
+              <h1 className="mt-7 text-[2.6rem] leading-[1.12] font-black tracking-tight text-balance text-white sm:text-6xl lg:text-[5.5rem]">
                 让上下文
                 <span className="text-gradient">只留答案</span>
                 <br />
@@ -190,7 +190,7 @@ export function Home() {
                 <button
                   type="button"
                   onClick={() => navigate('docs/engine-install')}
-                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-7 py-3.5 text-[15px] font-bold text-[#05070d] shadow-[0_10px_36px_rgba(52,211,153,0.4)] transition hover:brightness-110 sm:w-auto"
+                  className="btn-primary group w-full sm:w-auto"
                 >
                   <Play size={16} className="transition group-hover:scale-110" />
                   立即安装插件
@@ -199,7 +199,7 @@ export function Home() {
                 <button
                   type="button"
                   onClick={() => navigate('benchmarks')}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-panel/70 px-7 py-3.5 text-[15px] font-bold text-white transition hover:border-emerald-400/40 hover:bg-panel sm:w-auto"
+                  className="btn-ghost w-full sm:w-auto"
                 >
                   <BarChart3 size={16} className="text-emerald-300" />
                   看真实基准
@@ -444,15 +444,11 @@ export function Home() {
               <button
                 type="button"
                 onClick={() => navigate('docs/engine-install')}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-3 text-sm font-bold text-[#05070d] transition hover:brightness-110"
+                className="btn-primary"
               >
                 查看全部安装命令 <ArrowRight size={15} />
               </button>
-              <button
-                type="button"
-                onClick={() => navigate('agents')}
-                className="flex items-center gap-2 rounded-xl border border-line bg-panel/70 px-6 py-3 text-sm font-bold text-white transition hover:border-emerald-400/40"
-              >
+              <button type="button" onClick={() => navigate('agents')} className="btn-ghost">
                 <Boxes size={15} className="text-emerald-300" /> 智能体总览
               </button>
             </div>
@@ -570,10 +566,18 @@ context-mode setup`}
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line bg-ink-2/70 text-[11px] tracking-wider text-faint">
-                <th className="px-5 py-3.5 font-bold">工具输出</th>
-                <th className="hidden px-5 py-3.5 font-bold sm:table-cell">原始</th>
-                <th className="px-5 py-3.5 font-bold">进入上下文</th>
-                <th className="px-5 py-3.5 text-right font-bold">节省</th>
+                <th className="px-5 py-3.5 font-bold" scope="col">
+                  工具输出
+                </th>
+                <th className="hidden px-5 py-3.5 font-bold sm:table-cell" scope="col">
+                  原始
+                </th>
+                <th className="px-5 py-3.5 font-bold" scope="col">
+                  进入上下文
+                </th>
+                <th className="px-5 py-3.5 text-right font-bold" scope="col">
+                  节省
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -627,17 +631,13 @@ context-mode setup`}
               复制一条命令，重启你的智能体，贴一条提示词——亲眼看到 1 MB 输出变成 393 B。
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => navigate('docs/try-it')}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-7 py-3.5 text-[15px] font-bold text-[#05070d] shadow-[0_10px_36px_rgba(52,211,153,0.4)] transition hover:brightness-110"
-              >
+              <button type="button" onClick={() => navigate('docs/try-it')} className="btn-primary">
                 <FileSearch size={16} /> 先试一条提示词
               </button>
               <button
                 type="button"
                 onClick={() => navigate('docs/engine-install')}
-                className="flex items-center gap-2 rounded-xl border border-line bg-panel/80 px-7 py-3.5 text-[15px] font-bold text-white transition hover:border-emerald-400/40"
+                className="btn-ghost"
               >
                 <Wrench size={16} className="text-emerald-300" /> 完整安装指南
               </button>

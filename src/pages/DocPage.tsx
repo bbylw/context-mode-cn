@@ -185,7 +185,7 @@ export function DocContent({ page }: { page: DocPageT }) {
                   {prev.title}
                 </span>
                 <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-dim">
-                  {prev.desc}
+                  {prev.group}
                 </span>
               </button>
             ) : (

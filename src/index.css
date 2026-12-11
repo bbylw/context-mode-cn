@@ -126,11 +126,65 @@ html {
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.35s,
-    background 0.35s;
+    background 0.35s,
+    box-shadow 0.35s;
 }
 .card-hover:hover {
   transform: translateY(-4px);
   border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+}
+
+/* 统一按钮体系：主按钮（渐变）与次按钮（描边） */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #05070d;
+  background: linear-gradient(90deg, #34d399, #22d3ee);
+  box-shadow: 0 8px 28px rgba(52, 211, 153, 0.28);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 34px rgba(52, 211, 153, 0.38);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(13, 18, 32, 0.7);
+  border: 1px solid var(--color-line);
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.2s ease;
+}
+.btn-ghost:hover {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: var(--color-panel);
+  transform: translateY(-1px);
+}
+.btn-ghost:active {
+  transform: translateY(0);
 }
 
 /* ---------- reveal on scroll ---------- */
@@ -314,6 +368,13 @@ html {
   max-width: 100%;
   border-radius: 14px;
   border: 1px solid #1c2539;
+}
+
+/* 文档页在窄屏下自动收敛到单列，避免三栏挤压 */
+@media (max-width: 1279px) {
+  .doc-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 /* tone boxes rendered from [!NOTE] etc. */

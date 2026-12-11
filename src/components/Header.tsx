@@ -1,9 +1,12 @@
 import { BookOpen, Menu, Search, X } from 'lucide-react';
 import { GithubIcon } from './icons';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { navigate, type Route } from '../lib/router';
 import { Logo } from './Logo';
-import { SearchDialog } from './SearchDialog';
+
+const SearchDialog = lazy(() =>
+  import('./SearchDialog').then((m) => ({ default: m.SearchDialog })),
+);
 
 const NAV: { label: string; path: string; kind: Route['kind'] }[] = [
   { label: '文档', path: 'docs', kind: 'doc' },
@@ -16,6 +19,32 @@ export function Header({ route }: { route: Route }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let raf = 0;
+    const onProgress = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+        raf = 0;
+      });
+    };
+    onProgress();
+    window.addEventListener('scroll', onProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onProgress);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [route.path]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     let raf = 0;
@@ -58,6 +87,11 @@ export function Header({ route }: { route: Route }) {
             : 'border-b border-transparent'
         }`}
       >
+        <div
+          className="absolute inset-x-0 top-0 h-[2px] origin-left bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 transition-transform duration-100 ease-out"
+          style={{ transform: `scaleX(${progress})` }}
+          aria-hidden="true"
+        />
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Logo />
 
