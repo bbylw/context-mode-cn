@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -48,13 +49,21 @@ function DocsSidebar({ currentSlug }: { currentSlug?: string }) {
             <button
               type="button"
               onClick={() => setOpen((s) => ({ ...s, [g.name]: !expanded }))}
-              className="flex w-full items-center justify-between py-2.5 text-left font-mono text-[10px] font-medium tracking-[0.12em] text-faint uppercase transition-colors hover:text-dim"
+              className="group flex w-full items-center justify-between py-2.5 pl-3 text-left font-mono text-[10px] font-medium tracking-[0.12em] text-faint uppercase transition-colors hover:text-dim"
               aria-expanded={expanded}
             >
-              {g.name}
-              <span className={`text-[9px] transition-transform ${expanded ? 'rotate-180' : ''}`}>
-                ▾
+              <span className="flex items-center gap-2">
+                {g.name}
+                <span className="font-mono text-[9px] tracking-normal text-faint/60 tabular">
+                  {g.pages.length}
+                </span>
               </span>
+              <ChevronDown
+                size={12}
+                className={`shrink-0 transition-transform duration-200 ${
+                  expanded ? 'rotate-0' : '-rotate-90'
+                } group-hover:text-dim`}
+              />
             </button>
             {expanded && (
               <ul className="space-y-px pb-1">
@@ -68,8 +77,8 @@ function DocsSidebar({ currentSlug }: { currentSlug?: string }) {
                         aria-current={active ? 'page' : undefined}
                         className={`w-full border-l py-1.5 pr-2 pl-3 text-left text-[12.5px] leading-5 transition-colors ${
                           active
-                            ? 'border-mint font-medium text-mint'
-                            : 'border-transparent text-dim hover:border-line hover:text-text'
+                            ? 'border-mint bg-mint/[0.04] font-medium text-mint'
+                            : 'border-transparent text-dim hover:border-line-hover hover:bg-white/[0.02] hover:text-text'
                         }`}
                       >
                         {p.title}
@@ -130,7 +139,7 @@ function DocsShell({ slug }: { slug?: string }) {
           ) : page ? (
             <DocContent page={page} />
           ) : !missing ? (
-            <div className="pt-32">
+            <div className="min-h-[60vh] pt-32">
               <p className="font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase">
                 正在加载文档…
               </p>

@@ -8,7 +8,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     'bg-mint text-ink hover:bg-mint-soft active:translate-y-px disabled:bg-mint/50 disabled:text-ink/60',
   secondary:
-    'border border-line bg-transparent text-text hover:border-[#3b3c43] hover:bg-white/[0.035] active:translate-y-px',
+    'border border-line bg-transparent text-text hover:border-line-hover hover:bg-white/[0.035] active:translate-y-px',
   quiet: 'text-dim hover:bg-white/[0.04] hover:text-text',
 };
 
@@ -80,7 +80,13 @@ export function SectionHead({
 }
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[6px] border border-line bg-panel ${className}`}>{children}</div>;
+  return (
+    <div
+      className={`rounded-[6px] border border-line bg-panel shadow-[inset_0_1px_0_rgba(255,255,255,0.025)] ${className}`}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function Reveal({
@@ -131,7 +137,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={copy}
-      className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] font-medium transition-colors ${styles} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] font-mono text-[10.5px] font-medium transition-colors ${styles} ${className}`}
       aria-label={copied ? '已复制' : label}
     >
       {copied ? <Check size={12} className="text-mint" /> : <Copy size={12} />}
@@ -154,18 +160,26 @@ export function CompressionBar({
   className?: string;
 }) {
   const savedNumber = Number.parseFloat(saved.replace('%', '')) || 0;
-  const width = Math.max(0.6, 100 - savedNumber);
+  // 绿色段表示被挡在上下文之外的比例，长度与数字一致
+  const width = Math.min(100, Math.max(0.8, savedNumber));
 
   return (
     <div className={className}>
-      <div className="flex items-center justify-between font-mono text-[10.5px] tracking-[0.08em] text-faint uppercase">
-        <span>{label}</span>
-        <span className="text-mint">{saved} 留在上下文之外</span>
+      <div className="flex flex-col gap-1 font-mono text-[10.5px] tracking-[0.08em] uppercase sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+        <span className="text-faint">{label}</span>
+        <span className="font-medium text-mint tabular sm:text-right">{saved} 留在上下文之外</span>
       </div>
-      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-[1px] bg-raise">
-        <div className="h-full bg-mint" style={{ width: `${width}%` }} />
+      <div
+        className="mt-2.5 h-1 w-full overflow-hidden rounded-[1px] bg-raise"
+        role="img"
+        aria-label={`${saved} 的输出留在上下文之外`}
+      >
+        <div
+          className="h-full bg-mint transition-[width] duration-700 ease-out"
+          style={{ width: `${width}%` }}
+        />
       </div>
-      <div className="mt-2.5 flex items-center justify-between font-mono text-[11px]">
+      <div className="mt-2.5 flex items-baseline justify-between gap-3 font-mono text-[11px]">
         <span className="text-dim">原始 {raw}</span>
         <span className="text-mint">进入上下文 {ctx}</span>
       </div>

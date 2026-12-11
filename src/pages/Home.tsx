@@ -248,17 +248,17 @@ export function Home() {
             {STATS.map((s, i) => (
               <div
                 key={s.label}
-                className={`py-7 lg:px-6 ${
-                  i > 0 ? 'border-line sm:border-l' : ''
-                } ${i > 1 ? 'border-t border-line sm:border-t-0' : ''} ${
-                  i === 2 ? 'sm:border-l-0 lg:border-l' : ''
-                } ${i % 2 === 1 ? 'pl-5 sm:pl-6' : ''}`}
+                className={`py-7 ${i % 2 === 1 ? 'border-l border-line pl-5' : ''} ${
+                  i > 1 ? 'border-t border-line lg:border-t-0' : ''
+                } ${i === 2 ? 'lg:border-l lg:border-line lg:pl-6' : ''} ${
+                  i === 3 ? 'lg:border-l lg:pl-6' : ''
+                } ${i === 1 ? 'lg:pl-6' : ''}`}
               >
-                <div className="font-mono text-[16px] leading-tight font-medium tracking-[-0.03em] whitespace-nowrap text-text sm:text-[19px] lg:text-[20px]">
+                <div className="font-mono text-[16px] leading-tight font-medium tracking-[-0.03em] whitespace-nowrap text-text tabular sm:text-[19px] lg:text-[20px]">
                   {s.value}
                 </div>
-                <div className="mt-2 text-[12.5px] leading-5 text-dim">{s.label}</div>
-                <div className="mt-1 font-mono text-[10px] text-faint">{s.sub}</div>
+                <div className="mt-2 min-h-10 text-[12.5px] leading-5 text-dim">{s.label}</div>
+                <div className="mt-1 font-mono text-[10px] text-faint tabular">{s.sub}</div>
               </div>
             ))}
           </div>
@@ -308,8 +308,12 @@ export function Home() {
         <div className="mt-10 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((s, i) => (
             <div key={s.t} className="bg-ink p-5">
-              <div className="font-mono text-[10px] tracking-[0.12em] text-faint">
-                STEP 0{i + 1}
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-faint">
+                <span>STEP 0{i + 1}</span>
+                <span
+                  className={`h-1 w-1 rounded-full ${i === 0 ? 'bg-mint' : 'bg-line-hover'}`}
+                  aria-hidden="true"
+                />
               </div>
               <h3 className="mt-4 text-[13.5px] font-semibold text-text">{s.t}</h3>
               <p className="mt-1.5 text-[12.5px] leading-6 text-dim">{s.d}</p>

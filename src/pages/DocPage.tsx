@@ -84,7 +84,7 @@ export function DocContent({ page }: { page: DocPageT }) {
             <button
               type="button"
               onClick={() => navigate('docs')}
-              className="mt-5 flex w-full items-center gap-2 rounded-[4px] border border-line px-3 py-2.5 text-[12.5px] text-dim transition-colors hover:border-[#3b3c43] hover:text-text lg:hidden"
+              className="mt-5 flex w-full items-center gap-2 rounded-[4px] border border-line px-3 py-2.5 text-[12.5px] text-dim transition-colors hover:border-line-hover hover:bg-white/[0.02] hover:text-text lg:hidden"
             >
               <BookOpen size={14} className="text-mint" /> 查看全部文档目录
             </button>
@@ -104,7 +104,7 @@ export function DocContent({ page }: { page: DocPageT }) {
               <button
                 type="button"
                 onClick={() => navigate(`docs/${prev.slug}`)}
-                className="group py-2 text-left"
+                className="group rounded-[4px] border border-line px-4 py-3 text-left transition-colors hover:border-line-hover hover:bg-white/[0.02]"
               >
                 <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-faint uppercase">
                   <ArrowLeft size={11} /> 上一篇
@@ -121,7 +121,7 @@ export function DocContent({ page }: { page: DocPageT }) {
               <button
                 type="button"
                 onClick={() => navigate(`docs/${next.slug}`)}
-                className="group py-2 text-left sm:text-right"
+                className="group rounded-[4px] border border-line px-4 py-3 text-left transition-colors hover:border-line-hover hover:bg-white/[0.02] sm:text-right"
               >
                 <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-faint uppercase sm:justify-end">
                   下一篇 <ArrowRight size={11} />
@@ -172,8 +172,8 @@ export function DocContent({ page }: { page: DocPageT }) {
                           h.level === 3 ? 'pl-5' : 'pl-3'
                         } ${
                           activeId === h.id
-                            ? 'border-mint text-mint'
-                            : 'border-transparent text-faint hover:text-dim'
+                            ? 'border-mint bg-mint/[0.04] text-mint'
+                            : 'border-transparent text-faint hover:bg-white/[0.02] hover:text-dim'
                         }`}
                       >
                         {h.text}

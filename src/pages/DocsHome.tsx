@@ -36,7 +36,7 @@ export function DocsHome() {
           <button
             type="button"
             onClick={() => navigate('docs/engine-install')}
-            className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-line px-4 text-[12.5px] font-semibold text-text transition-colors hover:border-[#3b3c43]"
+            className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-line px-4 text-[12.5px] font-semibold text-text transition-colors hover:border-line-hover hover:bg-white/[0.02]"
           >
             直达安装 <ArrowRight size={13} />
           </button>
@@ -56,7 +56,9 @@ export function DocsHome() {
                 </h2>
                 <p className="mt-1 text-[12.5px] text-dim">{GROUP_INTRO[g.name] ?? ''}</p>
               </div>
-              <span className="font-mono text-[10px] text-faint">{g.pages.length} PAGES</span>
+              <span className="font-mono text-[10px] text-faint tabular">
+                {g.pages.length} PAGES
+              </span>
             </div>
 
             <div className="mt-2 grid md:grid-cols-2 md:gap-x-10">
@@ -65,9 +67,9 @@ export function DocsHome() {
                   key={p.slug}
                   type="button"
                   onClick={() => navigate(`docs/${p.slug}`)}
-                  className="group flex items-start gap-3 border-b border-line-soft py-3.5 text-left"
+                  className="group -mx-2 flex items-start gap-3 rounded-[4px] border-b border-line-soft px-2 py-3.5 text-left transition-colors hover:bg-white/[0.018]"
                 >
-                  <span className="mt-0.5 w-5 shrink-0 font-mono text-[10px] text-faint">
+                  <span className="mt-0.5 w-5 shrink-0 font-mono text-[10px] text-faint tabular">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <span className="min-w-0 flex-1">

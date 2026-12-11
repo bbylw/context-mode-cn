@@ -12,6 +12,7 @@
   --color-raise: #17181c;
   --color-line: #26272c;
   --color-line-soft: #1b1c20;
+  --color-line-hover: #383941;
   --color-mint: #5be38b;
   --color-mint-soft: #a9f5c3;
   --color-cyan-glow: #67e8f9;
@@ -33,7 +34,19 @@ body {
   font-family: var(--font-sans);
   font-feature-settings: 'cv05', 'cv11', 'ss03';
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
+}
+
+/* 数字优先：等宽数字，避免统计行左右跳动 */
+.font-mono,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+::placeholder {
+  color: var(--color-faint);
+  opacity: 1;
 }
 
 ::selection {
@@ -42,21 +55,32 @@ body {
 }
 
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 *::-webkit-scrollbar-thumb {
   background: #34353b;
   border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #45464e;
+  background-clip: content-box;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-mint);
-  outline-offset: 2px;
+  outline: 2px solid color-mix(in srgb, var(--color-mint) 75%, transparent);
+  outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* 鼠标点击不显示描边，仅键盘可见 */
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* 搜索框由外层容器承担焦点样式，输入框本身不加描边 */
@@ -164,6 +188,10 @@ body {
 .prose-cn > *:first-child {
   margin-top: 0;
 }
+/* 开篇段落略亮，给正文一个入口 */
+.prose-cn > p:first-of-type {
+  color: #dcdce2;
+}
 .prose-cn h2 {
   font-size: 1.4rem;
   font-weight: 650;
@@ -233,7 +261,9 @@ body {
   padding: 0.12em 0.4em;
   border-radius: 3px;
   color: #b9f6cc;
-  white-space: nowrap;
+  /* 长命令在窄屏可折行，避免撑宽页面 */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .prose-cn pre {
   background: #08090b;
@@ -268,6 +298,7 @@ body {
   border-collapse: collapse;
   margin: 1.4em 0;
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
   display: block;
   overflow-x: auto;
 }

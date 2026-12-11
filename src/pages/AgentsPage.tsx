@@ -47,28 +47,44 @@ export function AgentsPage() {
           ))}
         </div>
 
-        <nav className="hidden border-r border-line lg:block" aria-label="选择智能体">
+        <nav className="hidden flex-col border-r border-line lg:flex" aria-label="选择智能体">
           {AGENTS.map((a, i) => (
             <button
               key={a.name}
               type="button"
               onClick={() => setIndex(i)}
               aria-current={i === index ? 'true' : undefined}
-              className={`flex w-full items-center gap-3 border-b border-line-soft px-4 py-2.5 text-left transition-colors last:border-0 ${
+              className={`flex w-full items-center gap-3 border-b border-line-soft px-4 py-3 text-left transition-colors ${
                 i === index
-                  ? 'border-l-2 border-l-mint bg-mint/[0.05] pl-[14px]'
+                  ? 'border-l-2 border-l-mint bg-mint/[0.055] pl-[14px]'
                   : 'border-l-2 border-l-transparent hover:bg-white/[0.025]'
               }`}
             >
-              <span className="w-4 font-mono text-[9.5px] text-faint">
+              <span
+                className={`w-4 font-mono text-[9.5px] tabular ${
+                  i === index ? 'text-mint' : 'text-faint'
+                }`}
+              >
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <span className={`flex-1 text-[12.5px] ${i === index ? 'text-mint' : 'text-text'}`}>
+              <span
+                className={`flex-1 text-[12.5px] ${
+                  i === index ? 'font-medium text-mint' : 'text-text'
+                }`}
+              >
                 {a.name}
               </span>
-              <span className="font-mono text-[9px] text-faint">{a.way}</span>
+              <span
+                className={`font-mono text-[9px] ${i === index ? 'text-mint/60' : 'text-faint'}`}
+              >
+                {a.way}
+              </span>
             </button>
           ))}
+          <div className="mt-auto flex items-center justify-between border-t border-line px-4 py-3 font-mono text-[9.5px] text-faint">
+            <span>11 / 11 已适配</span>
+            <span className="text-mint">CI 三平台</span>
+          </div>
         </nav>
 
         <div className="min-w-0 p-5 sm:p-7">
@@ -84,19 +100,19 @@ export function AgentsPage() {
             </span>
           </div>
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-6 space-y-2.5">
             {rows.map((r) => (
               <div
                 key={r.label}
                 className="overflow-hidden rounded-[4px] border border-line bg-ink"
               >
-                <div className="flex items-center justify-between border-b border-line-soft px-3 py-1.5">
+                <div className="flex items-center justify-between border-b border-line-soft bg-raise/50 px-3 py-1.5">
                   <span className="font-mono text-[9.5px] tracking-[0.1em] text-faint uppercase">
                     {r.label}
                   </span>
                   <CopyButton text={r.code} tone="bare" />
                 </div>
-                <pre className="overflow-x-auto px-3 py-2.5 font-mono text-[11.5px] leading-6 text-[#cfd0d6]">
+                <pre className="overflow-x-auto px-3 py-2.5 font-mono text-[11.5px] leading-6 text-[#cfd0d6] tabular">
                   {r.code}
                 </pre>
               </div>

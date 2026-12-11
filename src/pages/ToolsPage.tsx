@@ -210,8 +210,8 @@ export function ToolsPage() {
 
       <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((t) => (
-          <Reveal key={t.name}>
-            <article className="group flex h-full flex-col rounded-[6px] border border-line bg-panel p-5 transition-colors hover:border-[#3b3c43]">
+          <Reveal key={t.name} className="min-w-0">
+            <article className="group flex h-full min-w-0 flex-col rounded-[6px] border border-line bg-panel p-5 transition-colors hover:border-line-hover hover:bg-panel/80">
               <header className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <t.icon size={16} className="text-mint" />
@@ -222,14 +222,14 @@ export function ToolsPage() {
                 </span>
               </header>
               <p className="mt-1.5 font-mono text-[10px] tracking-[0.06em] text-faint">{t.job}</p>
-              <p className="mt-3 flex-1 text-[12.5px] leading-6 text-dim">{t.desc}</p>
+              <p className="mt-3 text-[12.5px] leading-6 text-dim break-words">{t.desc}</p>
 
-              <dl className="mt-4 space-y-2.5 border-t border-line-soft pt-3.5">
+              <dl className="mt-4 flex-1 space-y-2.5 border-t border-line-soft pt-3.5">
                 <div>
                   <dt className="font-mono text-[9.5px] tracking-[0.1em] text-faint uppercase">
                     输入
                   </dt>
-                  <dd className="mt-0.5 font-mono text-[10.5px] leading-5 text-mint-soft/90">
+                  <dd className="mt-0.5 font-mono text-[10.5px] leading-5 [overflow-wrap:anywhere] text-mint-soft/90 tabular">
                     {t.inputs}
                   </dd>
                 </div>
@@ -237,7 +237,7 @@ export function ToolsPage() {
                   <dt className="font-mono text-[9.5px] tracking-[0.1em] text-faint uppercase">
                     返回
                   </dt>
-                  <dd className="mt-0.5 text-[11.5px] leading-5 text-dim">{t.reply}</dd>
+                  <dd className="mt-0.5 text-[11.5px] leading-5 break-words text-dim">{t.reply}</dd>
                 </div>
               </dl>
 
@@ -253,7 +253,11 @@ export function ToolsPage() {
                 onClick={() => navigate(`docs/${t.docSlug}`)}
                 className="mt-3 inline-flex items-center gap-1 self-start font-mono text-[10.5px] text-mint transition-colors hover:text-mint-soft"
               >
-                详情文档 <ArrowUpRight size={11} />
+                详情文档{' '}
+                <ArrowUpRight
+                  size={11}
+                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
               </button>
             </article>
           </Reveal>

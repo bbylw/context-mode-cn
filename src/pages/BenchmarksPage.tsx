@@ -48,13 +48,16 @@ export function BenchmarksPage() {
           <div className="font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase">
             头条 / ≥10 KB 记录中位数
           </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-3">
-            <span className="font-mono text-[3.4rem] leading-none font-medium tracking-[-0.04em] text-mint">
-              99.4%
+          <div className="mt-3 flex items-start gap-1">
+            <span className="font-mono text-[3.4rem] leading-none font-medium tracking-[-0.045em] text-mint tabular">
+              99.4
             </span>
-            <span className="text-[13px] text-dim">的输出字节不进入上下文</span>
+            <span className="mt-1.5 font-mono text-[1.35rem] leading-none font-medium text-mint/70">
+              %
+            </span>
           </div>
-          <p className="mt-4 max-w-[46ch] text-[12.5px] leading-6 text-dim">
+          <p className="mt-2 text-[13px] text-dim">的输出字节不进入上下文</p>
+          <p className="mt-4 max-w-[44ch] text-[11.5px] leading-6 text-faint tabular">
             2026-11-01 · macOS arm64 · 36 条原始输出不低于 10 KB 的记录 · 每行 5 次运行中位数 · 1 KB
             = 1,024 B。
           </p>
@@ -120,16 +123,19 @@ export function BenchmarksPage() {
             </thead>
             <tbody>
               {ENGINE_ROWS.map(([tool, raw, ctx, saved]) => (
-                <tr key={tool} className="border-b border-line-soft last:border-0">
+                <tr
+                  key={tool}
+                  className="border-b border-line-soft transition-colors last:border-0 hover:bg-white/[0.018]"
+                >
                   <td className="px-5 py-3 text-[12.5px] font-medium text-text">{tool}</td>
-                  <td className="px-5 py-3 font-mono text-[11.5px] text-dim">{raw}</td>
-                  <td className="px-5 py-3 font-mono text-[11.5px] text-mint">{ctx}</td>
+                  <td className="px-5 py-3 font-mono text-[11.5px] text-dim tabular">{raw}</td>
+                  <td className="px-5 py-3 font-mono text-[11.5px] text-mint tabular">{ctx}</td>
                   <td className="px-5 py-3">
                     <div className="h-1 w-24 overflow-hidden rounded-full bg-raise">
                       <div className="h-full bg-mint" style={{ width: saved }} aria-hidden="true" />
                     </div>
                   </td>
-                  <td className="px-5 py-3 text-right font-mono text-[11.5px] font-medium text-mint">
+                  <td className="px-5 py-3 text-right font-mono text-[11.5px] font-medium text-mint tabular">
                     {saved}
                   </td>
                 </tr>

@@ -84,17 +84,17 @@ export function Header({ route }: { route: Route }) {
                   type="button"
                   onClick={() => navigate(item.path)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative flex h-14 items-center px-3.5 text-[13px] font-medium transition-colors ${
+                  className={`group relative flex h-14 items-center px-3.5 text-[13px] font-medium transition-colors ${
                     active ? 'text-text' : 'text-dim hover:text-text'
                   }`}
                 >
                   {item.label}
-                  {active && (
-                    <span
-                      className="absolute inset-x-3.5 bottom-0 h-px bg-mint"
-                      aria-hidden="true"
-                    />
-                  )}
+                  <span
+                    className={`absolute inset-x-3.5 bottom-0 h-px bg-mint transition-opacity ${
+                      active ? 'opacity-100' : 'opacity-0 group-hover:opacity-40'
+                    }`}
+                    aria-hidden="true"
+                  />
                 </button>
               );
             })}
@@ -104,20 +104,21 @@ export function Header({ route }: { route: Route }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-8 items-center gap-2 rounded-[4px] border border-line px-2 text-faint transition-colors hover:border-[#3b3c43] hover:text-text sm:px-2.5"
+              className="group flex h-8 items-center gap-2 rounded-[4px] border border-line px-2 text-faint transition-colors hover:border-line-hover hover:bg-white/[0.02] hover:text-text sm:px-2.5"
               aria-label="搜索文档"
             >
-              <Search size={14} />
-              <span className="hidden font-mono text-[10.5px] tracking-wide lg:inline">
-                搜索 / ⌘K
-              </span>
+              <Search size={14} className="transition-colors group-hover:text-mint" />
+              <span className="hidden text-[12px] lg:inline">搜索</span>
+              <kbd className="hidden h-4.5 items-center rounded-[2px] border border-line bg-raise px-1.5 font-mono text-[9.5px] leading-none text-faint lg:inline-flex">
+                ⌘K
+              </kbd>
             </button>
 
             <a
               href="https://github.com/mksglu/context-mode"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-line text-faint transition-colors hover:border-[#3b3c43] hover:text-text sm:flex"
+              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-line text-faint transition-colors hover:border-line-hover hover:bg-white/[0.02] hover:text-text sm:flex"
               aria-label="上游 GitHub 仓库"
             >
               <GithubIcon size={15} />
@@ -166,8 +167,8 @@ export function Header({ route }: { route: Route }) {
                     setMobileOpen(false);
                   }}
                   aria-current={route.kind === item.kind ? 'page' : undefined}
-                  className={`flex items-center justify-between border-b border-line-soft py-3 text-left text-[14px] ${
-                    route.kind === item.kind ? 'text-mint' : 'text-dim'
+                  className={`flex items-center justify-between border-b border-line-soft py-3.5 text-left text-[14px] transition-colors ${
+                    route.kind === item.kind ? 'text-mint' : 'text-dim hover:text-text'
                   }`}
                 >
                   {item.label}
@@ -206,7 +207,7 @@ export function Header({ route }: { route: Route }) {
                   href="https://github.com/mksglu/context-mode"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between text-[13px] text-dim"
+                  className="flex items-center justify-between text-[13px] text-dim transition-colors hover:text-text"
                 >
                   GitHub <ArrowUpRight size={13} className="text-faint" />
                 </a>
@@ -214,7 +215,7 @@ export function Header({ route }: { route: Route }) {
                   href="https://contextmode.ai/docs"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between text-[13px] text-dim"
+                  className="flex items-center justify-between text-[13px] text-dim transition-colors hover:text-text"
                 >
                   英文文档 <ArrowUpRight size={13} className="text-faint" />
                 </a>
