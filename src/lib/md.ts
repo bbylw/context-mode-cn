@@ -104,7 +104,14 @@ export function renderMarkdown(md: string): RenderResult {
         i++;
       }
       i++; // skip closing fence
-      out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);
+      const lang = (fence[1] || '').trim().toLowerCase();
+      out.push(
+        `<div class="md-code"><div class="md-code-bar"><span class="md-code-lang">${
+          lang ? esc(lang) : 'code'
+        }</span><button type="button" class="md-copy" data-copy>复制</button></div><pre><code>${esc(
+          buf.join('\n'),
+        )}</code></pre></div>`,
+      );
       continue;
     }
 
@@ -130,7 +137,12 @@ export function renderMarkdown(md: string): RenderResult {
       slugCount.set(id, seen + 1);
       if (seen > 0) id = `${id}-${seen + 1}`;
       toc.push({ level, text, id });
-      out.push(`<h${level} id="${id}">${inline(text)}</h${level}>`);
+      // 二三级标题给一个可点的小锚点，方便复制本节位置
+      const anchor =
+        level >= 2 && level <= 3
+          ? `<a class="h-anchor" href="#${id}" tabindex="-1" aria-label="本节链接">#</a>`
+          : '';
+      out.push(`<h${level} id="${id}">${anchor}${inline(text)}</h${level}>`);
       i++;
       continue;
     }

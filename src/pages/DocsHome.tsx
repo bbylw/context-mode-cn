@@ -1,4 +1,12 @@
-import { ArrowRight, ArrowUpRight, BookOpen, Compass, FileText, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Compass,
+  FileText,
+  PlugZap,
+  Sparkles,
+} from 'lucide-react';
 import { NAV_GROUPS } from '../lib/nav';
 import { NAV_META } from '../content/nav-meta';
 import { navigate } from '../lib/router';
@@ -9,6 +17,36 @@ const GROUP_INTRO: Record<string, string> = {
   'Gateway 网关': '可选托管服务：Recall、Memory、Protect、成本与选型。',
   参考与评测: '给 AI 的统一口径与许可证、社区信息。',
 };
+
+const QUICK_PATHS: {
+  step: string;
+  title: string;
+  desc: string;
+  path: string;
+  icon: typeof Compass;
+}[] = [
+  {
+    step: '01',
+    title: '认识两个产品',
+    desc: 'Engine 在本地处理工具输出，Gateway 可选托管。',
+    path: 'docs/overview',
+    icon: Compass,
+  },
+  {
+    step: '02',
+    title: '装好插件',
+    desc: '11 款智能体各有自己的安装命令。',
+    path: 'docs/engine-install',
+    icon: PlugZap,
+  },
+  {
+    step: '03',
+    title: '接上网关',
+    desc: '可选：Recall、Memory、Protect 与成本视图。',
+    path: 'docs/gateway-quick-start',
+    icon: Sparkles,
+  },
+];
 
 export function DocsHome() {
   return (
@@ -42,6 +80,31 @@ export function DocsHome() {
           </button>
         </div>
       </header>
+
+      {/* 推荐阅读顺序：三步走完文档主线 */}
+      <div className="mt-10 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-3">
+        {QUICK_PATHS.map((p) => (
+          <button
+            key={p.step}
+            type="button"
+            onClick={() => navigate(p.path)}
+            className="group bg-ink p-4 text-left transition-colors hover:bg-panel"
+          >
+            <span className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-faint">
+              <span>STEP {p.step}</span>
+              <p.icon size={13} className="text-mint" />
+            </span>
+            <span className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-text transition-colors group-hover:text-mint">
+              {p.title}
+              <ArrowRight
+                size={12}
+                className="opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+              />
+            </span>
+            <span className="mt-1 block text-[12px] leading-5 text-dim">{p.desc}</span>
+          </button>
+        ))}
+      </div>
 
       <div className="mt-14 space-y-12">
         {NAV_GROUPS.map((g, gi) => (

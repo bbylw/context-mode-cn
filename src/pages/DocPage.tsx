@@ -1,4 +1,13 @@
-import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, FileText, ListTree } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  ExternalLink,
+  FileText,
+  ListTree,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DocPage as DocPageT } from '../content/types';
 import { navNeighbors } from '../lib/nav';
@@ -8,21 +17,50 @@ import { CopyButton } from '../components/ui';
 
 export function DocContent({ page }: { page: DocPageT }) {
   const articleRef = useRef<HTMLDivElement>(null);
-  const rendered = useMemo(() => renderMarkdown(page.body), [page.body]);
+  // 正文开头的一级标题与页首标题重复，渲染前去掉，目录也随之少一行重复项
+  const bodyMd = useMemo(() => {
+    const lead = page.body.match(/^\s*#\s+(.+)\n/);
+    if (lead && lead[1].trim() === page.title.trim()) return page.body.slice(lead[0].length);
+    return page.body;
+  }, [page.body, page.title]);
+  const rendered = useMemo(() => renderMarkdown(bodyMd), [bodyMd]);
   const { prev, next } = navNeighbors(page.slug);
   const [activeId, setActiveId] = useState<string>('');
 
-  // 站内链接重写：把指向 docs 锚点的普通 <a> 转成 hash 路由跳转点击
+  // 站内链接重写：把指向 docs 的普通 <a> 转成 hash 路由跳转；页内锚点改为滚动
   useEffect(() => {
     const root = articleRef.current;
     if (!root) return;
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest('a');
+    const onClick = async (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      const copyBtn = target.closest<HTMLElement>('[data-copy]');
+      if (copyBtn) {
+        const code = copyBtn.closest('.md-code')?.querySelector('code')?.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(code);
+          copyBtn.classList.add('is-copied');
+          copyBtn.textContent = '已复制';
+          setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            copyBtn.textContent = '复制';
+          }, 1600);
+        } catch {
+          /* clipboard unavailable */
+        }
+        return;
+      }
+      const a = target.closest('a');
       if (!a) return;
       const href = a.getAttribute('href') ?? '';
       if (href.startsWith('/docs/') && !href.startsWith('http')) {
         e.preventDefault();
         navigate(href.slice(1));
+      } else if (href.startsWith('#') && !href.startsWith('#/')) {
+        // 不能改 hash（会切路由），直接滚动到本节
+        e.preventDefault();
+        document
+          .getElementById(href.slice(1))
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
     root.addEventListener('click', onClick);
@@ -54,14 +92,25 @@ export function DocContent({ page }: { page: DocPageT }) {
     return m ? m[1].trim() : null;
   })();
 
+  // 阅读时长按每分钟 400 字估算，取整分钟
+  const minutes = Math.max(1, Math.round(page.body.replace(/\s+/g, '').length / 400));
+
   return (
     <div className="pt-24 pb-24">
       <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_196px]">
         <article ref={articleRef} className="min-w-0 max-w-[760px]">
           <header className="border-b border-line pb-7">
-            <p className="font-mono text-[10.5px] tracking-[0.12em] text-mint uppercase">
-              {page.group}
-              {page.featured && <span className="ml-2 text-faint">/ 精选</span>}
+            <p className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] tracking-[0.12em] uppercase">
+              <button
+                type="button"
+                onClick={() => navigate('docs')}
+                className="text-mint transition-colors hover:text-mint-soft"
+              >
+                文档
+              </button>
+              <span className="text-faint/60">/</span>
+              <span className="text-faint">{page.group}</span>
+              {page.featured && <span className="ml-1 text-faint">· 精选</span>}
             </p>
             <h1 className="mt-3 text-[1.85rem] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-text sm:text-[2.15rem]">
               {page.title}
@@ -69,7 +118,13 @@ export function DocContent({ page }: { page: DocPageT }) {
             <p className="mt-3 max-w-[62ch] text-[13.5px] leading-7 text-dim">{page.desc}</p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <span className="font-mono text-[10.5px] text-faint">/docs/{page.slug}</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-faint tabular">
+                <Clock size={11} /> 约 {minutes} 分钟
+              </span>
+              <span className="h-3 w-px bg-line" aria-hidden="true" />
+              <span className="font-mono text-[10.5px] text-faint tabular">
+                {tocHeadings.length} 个标题
+              </span>
               {firstPrompt && <CopyButton text={firstPrompt} label="复制提示词" />}
               <a
                 href="https://github.com/mksglu/context-mode"
@@ -89,6 +144,38 @@ export function DocContent({ page }: { page: DocPageT }) {
               <BookOpen size={14} className="text-mint" /> 查看全部文档目录
             </button>
           </header>
+
+          {/* 窄屏：本页目录折叠面板；桌面由右侧目录承担 */}
+          {tocHeadings.length > 0 && (
+            <details className="group mt-5 rounded-[4px] border border-line xl:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 font-mono text-[10.5px] tracking-[0.1em] text-dim uppercase transition-colors hover:text-text [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2">
+                  <ListTree size={12} className="text-mint" /> 本页目录
+                  <span className="text-faint tabular">{tocHeadings.length}</span>
+                </span>
+                <ChevronDown size={13} className="transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="border-t border-line-soft px-3.5 py-2">
+                {tocHeadings.map((h) => (
+                  <li key={h.id}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        document
+                          .getElementById(h.id)
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                      }
+                      className={`block w-full py-1.5 text-left text-[12.5px] leading-5 text-dim transition-colors hover:text-mint ${
+                        h.level === 3 ? 'pl-3' : ''
+                      }`}
+                    >
+                      {h.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
 
           <div
             className="prose-cn mt-8"
