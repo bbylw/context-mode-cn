@@ -217,32 +217,32 @@ export default function App() {
       case 'doc':
         return page
           ? {
-              title: `${page.title} · Context Mode 中文站`,
+              title: `${page.title} · Context Mode`,
               description: descFor(page.slug, page.title),
             }
           : {
-              title: '文档 · Context Mode 中文站',
+              title: '文档 · Context Mode',
               description: 'Context Mode 中文文档：安装、工具、网关与基准。',
             };
       case 'tools':
         return {
-          title: '九个 ctx 工具 · Context Mode 中文站',
+          title: '九个 ctx 工具 · Context Mode',
           description: 'ctx_execute、ctx_search 等九个 MCP 工具的输入、返回与示例。',
         };
       case 'agents':
         return {
-          title: '11 款智能体适配 · Context Mode 中文站',
+          title: '11 款智能体适配 · Context Mode',
           description:
             'Claude Code、Codex、Gemini CLI、Qwen Code、Pi、OMP、OpenCode、Copilot CLI、Kiro、VS Code、ZCode 的安装与检查命令。',
         };
       case 'benchmarks':
         return {
-          title: '基准测试 · Context Mode 中文站',
+          title: '基准测试 · Context Mode',
           description: '插件字节口径与网关美元口径的双轨基准，含本地复现命令。',
         };
       default:
         return {
-          title: 'Context Mode 中文站 — 让上下文只留答案',
+          title: 'Context Mode — 让上下文只留答案',
           description:
             '免费、本地运行的编码智能体插件：工具输出留在你的机器上，上下文只留答案。含完整中文文档与基准。',
         };

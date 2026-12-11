@@ -19,14 +19,14 @@ export function Footer() {
             <div className="flex items-center gap-2.5">
               <LogoMark size={30} />
               <div className="leading-none">
-                <div className="text-sm font-extrabold text-white">Context Mode 中文站</div>
+                <div className="text-sm font-extrabold text-white">Context Mode</div>
                 <div className="mt-1 text-[11px] tracking-[0.18em] text-emerald-300/80">
                   CONTEXT-MODE.NDJP.NET
                 </div>
               </div>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-dim">
-              免费、本地运行的编码智能体插件中文站。工具输出留在你的机器上，上下文只留答案。
+              免费、本地运行的编码智能体插件。工具输出留在你的机器上，上下文只留答案。
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <a

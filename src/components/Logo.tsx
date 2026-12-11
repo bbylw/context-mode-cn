@@ -22,7 +22,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       type="button"
       onClick={() => navigate('')}
       className="group flex items-center gap-2.5 text-left"
-      aria-label="Context Mode 中文站 首页"
+      aria-label="Context Mode 首页"
     >
       <LogoMark />
       <span className="leading-none">
@@ -31,7 +31,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         </span>
         {!compact && (
           <span className="mt-1 block text-[11px] font-semibold tracking-[0.18em] text-emerald-300/90">
-            中文站 · CN
+            中文文档
           </span>
         )}
       </span>

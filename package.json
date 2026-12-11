@@ -2,7 +2,7 @@
   "name": "context-mode-cn",
   "version": "1.0.0",
   "private": true,
-  "description": "Context Mode 中文站：免费本地插件 Engine 与托管网关 Gateway 的中文落地页与文档",
+  "description": "Context Mode：免费本地插件 Engine 与托管网关 Gateway 的中文落地页与文档",
   "type": "module",
   "scripts": {
     "dev": "vp dev",
