@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
-/** IntersectionObserver 驱动的入场动画：元素获得 .in 类后触发 CSS transition。 */
+/** IntersectionObserver 驱动的入场动画：JS 可用时才启用，无 JS 时内容始终可见。 */
 export function initReveal(scope?: ParentNode): () => void {
   const root: ParentNode = scope ?? document;
   const els = Array.from(root.querySelectorAll<HTMLElement>('.reveal:not(.in)'));
@@ -20,7 +20,7 @@ export function initReveal(scope?: ParentNode): () => void {
         }
       }
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
   );
   els.forEach((el) => io.observe(el));
   return () => io.disconnect();
@@ -28,7 +28,10 @@ export function initReveal(scope?: ParentNode): () => void {
 
 export function useRevealOnMount(deps: unknown[] = []): void {
   const raf = useRef(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const armed = Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.in)'));
+    armed.forEach((el) => el.classList.add('reveal-armed'));
     raf.current = requestAnimationFrame(() => initReveal());
     return () => cancelAnimationFrame(raf.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps

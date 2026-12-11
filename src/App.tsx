@@ -40,24 +40,24 @@ function DocsSidebar({ currentSlug }: { currentSlug?: string }) {
   };
 
   return (
-    <nav className="space-y-1" aria-label="文档目录">
+    <nav aria-label="文档目录">
       {NAV_GROUPS.map((g) => {
         const expanded = open[g.name] ?? true;
         return (
-          <div key={g.name} className="pt-3 first:pt-0">
+          <div key={g.name} className="border-b border-line-soft pb-3 last:border-0">
             <button
               type="button"
               onClick={() => setOpen((s) => ({ ...s, [g.name]: !expanded }))}
-              className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-[11px] font-bold tracking-[0.14em] text-faint transition hover:text-dim"
+              className="flex w-full items-center justify-between py-2.5 text-left font-mono text-[10px] font-medium tracking-[0.12em] text-faint uppercase transition-colors hover:text-dim"
               aria-expanded={expanded}
             >
               {g.name}
-              <span className={`text-[10px] transition-transform ${expanded ? 'rotate-180' : ''}`}>
+              <span className={`text-[9px] transition-transform ${expanded ? 'rotate-180' : ''}`}>
                 ▾
               </span>
             </button>
             {expanded && (
-              <ul className="mt-1 space-y-0.5">
+              <ul className="space-y-px pb-1">
                 {g.pages.map((p) => {
                   const active = p.slug === currentSlug;
                   return (
@@ -65,10 +65,11 @@ function DocsSidebar({ currentSlug }: { currentSlug?: string }) {
                       <button
                         type="button"
                         onClick={() => go(p.slug)}
-                        className={`w-full rounded-lg px-3 py-1.5 text-left text-[13px] leading-snug transition ${
+                        aria-current={active ? 'page' : undefined}
+                        className={`w-full border-l py-1.5 pr-2 pl-3 text-left text-[12.5px] leading-5 transition-colors ${
                           active
-                            ? 'bg-emerald-400/10 font-bold text-emerald-200'
-                            : 'text-dim hover:bg-white/5 hover:text-white'
+                            ? 'border-mint font-medium text-mint'
+                            : 'border-transparent text-dim hover:border-line hover:text-text'
                         }`}
                       >
                         {p.title}
@@ -91,23 +92,19 @@ function DocsShell({ slug }: { slug?: string }) {
   const [missing, setMissing] = useState(false);
   useEffect(() => {
     let alive = true;
-    if (!slug) {
-      setPage(null);
-      setMissing(false);
-      return;
-    }
+    setPage(null);
     setMissing(false);
+    if (!slug) return;
     import('./content')
       .then((m) => {
         if (!alive) return;
         const found = m.getPage(slug);
         if (found) setPage(found);
-        else {
-          setPage(null);
-          setMissing(true);
-        }
+        else setMissing(true);
       })
-      .catch(() => alive && setMissing(true));
+      .catch(() => {
+        if (alive) setMissing(true);
+      });
     return () => {
       alive = false;
     };
@@ -115,11 +112,16 @@ function DocsShell({ slug }: { slug?: string }) {
   const activeSlug = meta?.slug;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-      <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
+    <div className="wrap">
+      <div className="grid gap-10 lg:grid-cols-[232px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto pt-24 pb-10 pr-3">
-            <DocsSidebar currentSlug={activeSlug} />
+          <div className="pt-24">
+            <div className="sticky top-14 max-h-[calc(100vh-56px)] overflow-y-auto pb-8 pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <p className="mb-2 font-mono text-[10px] tracking-[0.14em] text-faint uppercase">
+                文档目录
+              </p>
+              <DocsSidebar currentSlug={activeSlug} />
+            </div>
           </div>
         </aside>
         <div className="min-w-0">
@@ -127,14 +129,28 @@ function DocsShell({ slug }: { slug?: string }) {
             <DocsHome />
           ) : page ? (
             <DocContent page={page} />
+          ) : !missing ? (
+            <div className="pt-32">
+              <p className="font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase">
+                正在加载文档…
+              </p>
+              <div className="mt-5 h-px w-40 bg-line" aria-hidden="true" />
+            </div>
           ) : (
-            <div className="py-32 text-center">
-              <p className="text-lg font-bold text-white">未找到该文档页：{slug}</p>
-              <p className="mt-2 text-sm text-dim">它可能已更名或尚未翻译，可用顶部搜索找找看。</p>
+            <div className="py-32">
+              <p className="font-mono text-[10.5px] tracking-[0.12em] text-mint uppercase">
+                404 / 文档
+              </p>
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-text">
+                未找到该文档页：{slug}
+              </h1>
+              <p className="mt-2 text-[13px] text-dim">
+                它可能已更名或尚未翻译，可用顶部搜索找找看。
+              </p>
               <button
                 type="button"
                 onClick={() => (window.location.hash = '/docs')}
-                className="mt-6 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-6 py-2.5 text-sm font-bold text-[#05070d]"
+                className="mt-6 inline-flex h-10 items-center gap-2 rounded-[4px] bg-mint px-4 text-[13px] font-semibold text-ink"
               >
                 返回文档首页
               </button>
@@ -260,8 +276,10 @@ export default function App() {
       <main id="main">
         <Suspense
           fallback={
-            <div className="mx-auto max-w-7xl px-4 pt-40 pb-32 text-center sm:px-6 lg:px-8">
-              <p className="text-sm text-faint">正在加载页面…</p>
+            <div className="wrap pt-40 pb-32">
+              <p className="font-mono text-[11px] tracking-[0.12em] text-faint uppercase">
+                正在加载页面…
+              </p>
             </div>
           }
         >

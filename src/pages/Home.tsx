@@ -1,28 +1,30 @@
 import {
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
-  Boxes,
-  CheckCircle2,
-  ChevronRight,
+  Check,
   Cloud,
-  Cpu,
-  FileSearch,
   Gauge,
-  Globe,
   HardDrive,
   Layers,
   Lock,
   MessagesSquare,
-  Play,
   ShieldCheck,
   Sparkles,
   Terminal,
-  Wrench,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { CodeBlock } from '../components/CodeBlock';
+import {
+  Button,
+  CompressionBar,
+  CopyButton,
+  Eyebrow,
+  Panel,
+  Reveal,
+  SectionHead,
+} from '../components/ui';
 import { AGENTS } from '../content/shared';
 import { navigate } from '../lib/router';
 import { useRevealOnMount } from '../lib/useInView';
@@ -102,361 +104,315 @@ const STATS: { value: string; label: string; sub: string }[] = [
   { value: '36K / 1.1M', label: 'GitHub Star / npm 下载', sub: '2026-12-11 读取 stats.json' },
 ];
 
-function Reveal({
-  children,
-  className = '',
-  delay = 0,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  return (
-    <div className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
-    </div>
-  );
-}
+const STEPS = [
+  { t: '智能体调用', d: 'Bash 运行 npm test，输出 61.4 KB。' },
+  { t: 'PreToolUse', d: '先读你的 deny 规则，再转发沙箱。' },
+  { t: '沙箱运行', d: '本机以你的身份跑完，拿到 61.4 KB。' },
+  { t: '索引落盘', d: '完整输出切块进 context.db（FTS5）。' },
+  { t: '短回复', d: '智能体只读 0.4 KB：摘要 + 搜索提示。' },
+];
 
-function SectionHead({
-  eyebrow,
-  title,
-  desc,
-}: {
-  eyebrow: string;
-  title: ReactNode;
-  desc?: string;
-}) {
-  return (
-    <Reveal className="mx-auto max-w-3xl text-center">
-      <div className="text-[11px] font-bold uppercase tracking-[0.28em] text-emerald-300/90">
-        {eyebrow}
-      </div>
-      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-        {title}
-      </h2>
-      {desc && <p className="mt-4 text-base leading-relaxed text-dim">{desc}</p>}
-    </Reveal>
-  );
-}
+const BENCH_ROWS: [string, string, string, string][] = [
+  ['JSON lint 报告', '281.8 KB', '0.6 KB', '99.8%'],
+  ['265 KB 网页 WebFetch', '265.4 KB', '0.4 KB', '99.8%'],
+  ['8.9 万字源文件 Read', '89.2 KB', '0.4 KB', '99.6%'],
+  ['测试运行 1,106 个测试', '61.4 KB', '0.4 KB', '99.3%'],
+  ['库文档（小输出）', '6.8 KB', '0.5 KB', '92.6%'],
+];
 
 export function Home() {
   useRevealOnMount();
-  const marquee = [...AGENT_NAMES, ...AGENT_NAMES];
 
   return (
     <div className="overflow-x-clip">
       {/* ================= HERO ================= */}
-      <section className="noise relative">
-        <div className="hero-grid absolute inset-0" aria-hidden="true" />
-        <div
-          className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-emerald-500/14 blur-[120px]"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute top-24 right-[8%] h-56 w-56 rounded-full bg-cyan-500/12 blur-[100px]"
-          aria-hidden="true"
-        />
-
-        <div className="relative mx-auto max-w-7xl px-4 pt-36 pb-16 sm:px-6 lg:px-8 lg:pt-44">
-          <div className="mx-auto max-w-4xl text-center">
+      <section className="top-light relative overflow-hidden border-b border-line">
+        <div className="blueprint absolute inset-0" aria-hidden="true" />
+        <div className="wrap relative grid gap-14 pt-24 pb-14 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center lg:pt-32 lg:pb-16">
+          <div>
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/8 px-4 py-1.5 text-xs font-bold text-emerald-200">
-                <Sparkles size={13} />
-                免费 · 本地运行 · 零遥测 · 永久免费
-                <span className="h-3 w-px bg-emerald-300/40" />
-                <span className="text-emerald-300/80">11 款智能体</span>
-              </span>
-            </Reveal>
-
-            <Reveal delay={90}>
-              <h1 className="mt-7 text-[2.6rem] leading-[1.12] font-black tracking-tight text-balance text-white sm:text-6xl lg:text-[5.5rem]">
+              <div className="flex flex-wrap items-center gap-3">
+                <Eyebrow>免费 · 本地 · 零遥测</Eyebrow>
+                <span className="rounded-[2px] border border-line px-1.5 py-0.5 font-mono text-[10px] text-faint">
+                  v2.0
+                </span>
+              </div>
+              <h1 className="mt-6 text-[clamp(2.7rem,6.4vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.04em] text-balance text-text">
                 让上下文
-                <span className="text-gradient">只留答案</span>
                 <br />
-                不装输出
+                <span className="text-mint">只留答案</span>
               </h1>
-            </Reveal>
-
-            <Reveal delay={170}>
-              <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-dim sm:text-lg">
-                Context Mode 是免费、本地运行的编码智能体插件：工具输出不进上下文窗口，
-                完整数据留在你机器上的 SQLite 索引里；智能体写代码读数据，只拿回打印的那几行。
+              <p className="mt-6 max-w-[46ch] text-[14.5px] leading-7 text-dim">
+                Context Mode
+                是免费、本地运行的编码智能体插件：工具输出不进上下文窗口，完整数据留在你机器上的
+                SQLite 索引里；智能体写代码读数据，只拿回打印的那几行。
               </p>
             </Reveal>
 
-            <Reveal delay={250}>
-              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => navigate('docs/engine-install')}
-                  className="btn-primary group w-full sm:w-auto"
-                >
-                  <Play size={16} className="transition group-hover:scale-110" />
-                  立即安装插件
-                  <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('benchmarks')}
-                  className="btn-ghost w-full sm:w-auto"
-                >
-                  <BarChart3 size={16} className="text-emerald-300" />
+            <Reveal delay={80}>
+              <div className="mt-8 flex flex-wrap items-center gap-2.5">
+                <Button variant="primary" onClick={() => navigate('docs/engine-install')}>
+                  立即安装插件 <ArrowRight size={14} />
+                </Button>
+                <Button onClick={() => navigate('benchmarks')}>
+                  <BarChart3 size={14} className="text-mint" />
                   看真实基准
-                </button>
+                </Button>
               </div>
-            </Reveal>
 
-            <Reveal delay={320}>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-faint">
+              <div className="mt-8 flex max-w-[400px] items-center justify-between gap-3 rounded-[4px] border border-line bg-ink px-3 py-2">
+                <code className="truncate font-mono text-[12px] text-dim">
+                  npm i -g context-mode
+                </code>
+                <CopyButton text="npm i -g context-mode" />
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[10.5px] text-faint">
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="text-emerald-300/80" /> Node 24.15+
+                  <Check size={11} className="text-mint" /> Node 24.15+
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="text-emerald-300/80" /> 离线可搜索
+                  <Check size={11} className="text-mint" /> 离线可搜索
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="text-emerald-300/80" /> ELv2 源码可得
+                  <Check size={11} className="text-mint" /> ELv2 源码可得
                 </span>
               </div>
             </Reveal>
           </div>
 
-          {/* hero demo */}
-          <Reveal delay={200} className="relative mx-auto mt-16 max-w-4xl">
-            <div
-              className="absolute -inset-3 rounded-[28px] bg-gradient-to-r from-emerald-500/20 via-cyan-500/12 to-indigo-500/18 blur-2xl"
-              aria-hidden="true"
-            />
-            <div className="glass relative overflow-hidden rounded-2xl border border-line shadow-[0_30px_90px_rgba(0,0,0,0.55)]">
-              <div className="flex items-center gap-2 border-b border-line/70 px-5 py-3">
-                <i className="h-3 w-3 rounded-full bg-rose-400/80" />
-                <i className="h-3 w-3 rounded-full bg-amber-400/80" />
-                <i className="h-3 w-3 rounded-full bg-emerald-400/80" />
-                <span className="ml-3 font-mono text-xs text-faint">你的智能体 · ctx_execute</span>
-                <span className="ml-auto rounded-full bg-emerald-400/12 px-2.5 py-1 text-[11px] font-bold text-emerald-200">
-                  节省 99.96%
-                </span>
-              </div>
-              <div className="grid gap-0 md:grid-cols-[1.25fr_1fr]">
-                <div className="border-b border-line/70 p-5 md:border-r md:border-b-0">
-                  <div className="font-mono text-[12px] leading-relaxed text-dim">
-                    <span className="text-cyan-300">⏺</span> ctx_execute · javascript
-                    <br />
-                    <span className="text-faint">const</span> photos ={' '}
-                    <span className="text-faint">await</span> (
-                    <span className="text-faint">await</span> fetch(
-                    <span className="text-emerald-200">"…/photos"</span>)).json();
-                    <br />
-                    <span className="text-faint">let</span> longest ={' '}
-                    <span className="text-faint">null</span>;
-                    <br />
-                    <span className="text-faint">for</span> (
-                    <span className="text-faint">const</span> p{' '}
-                    <span className="text-faint">of</span> photos) {'{ … }'}
-                    <br />
+          {/* terminal demo */}
+          <Reveal delay={120}>
+            <div className="relative">
+              <div
+                className="pointer-events-none absolute -inset-6 rounded-full bg-mint/[0.045] blur-3xl"
+                aria-hidden="true"
+              />
+              <div className="relative overflow-hidden rounded-[6px] border border-line bg-[#08090b] shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
+                <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+                  <span className="font-mono text-[10.5px] tracking-[0.1em] text-faint uppercase">
+                    agent / ctx_execute
+                  </span>
+                  <span className="flex items-center gap-1.5 font-mono text-[10px] text-mint">
+                    <span className="h-1.5 w-1.5 rounded-full bg-mint" /> LIVE
+                  </span>
+                </div>
+
+                <div className="px-4 py-4 font-mono text-[11.5px] leading-6">
+                  <div className="text-cyan-glow">⏺ ctx_execute · javascript</div>
+                  <div className="mt-1 text-dim">
+                    <span className="text-[#6b7280]">const</span> photos ={' '}
+                    <span className="text-[#6b7280]">await</span> (
+                    <span className="text-[#6b7280]">await</span> fetch(
+                    <span className="text-mint-soft">"/photos"</span>)).json();
+                  </div>
+                  <div className="text-dim">
+                    <span className="text-[#6b7280]">let</span> longest ={' '}
+                    <span className="text-[#6b7280]">null</span>;
+                  </div>
+                  <div className="text-dim">
+                    <span className="text-[#6b7280]">for</span> (
+                    <span className="text-[#6b7280]">const</span> p{' '}
+                    <span className="text-[#6b7280]">of</span> photos) {'{ … }'}
+                  </div>
+                  <div className="text-dim">
                     console.log(JSON.stringify({'{'} total, longest {'}'}))
-                    <span className="animate-blink ml-1 inline-block h-3.5 w-[7px] translate-y-0.5 bg-emerald-300" />
+                    <span className="animate-blink ml-1 inline-block h-3 w-1.5 translate-y-0.5 bg-mint" />
                   </div>
                 </div>
-                <div className="bg-emerald-400/[0.04] p-5">
-                  <div className="font-mono text-[12px] leading-relaxed text-[#c9d6f2]">
-                    <span className="text-emerald-300">⎿</span> exit 0 · 239 B
-                    <br />
+
+                <div className="border-t border-line bg-mint/[0.025] px-4 py-3.5 font-mono text-[11.5px] leading-6">
+                  <div className="text-mint">⎿ exit 0 · 239 B</div>
+                  <div className="mt-1 text-[#cfd0d6]">
                     {'{ "total": 5000,'}
                     <br />
                     &nbsp;&nbsp;"longest": {'{ "id": 653, "length": 86 }'},
                     <br />
                     &nbsp;&nbsp;"titlesContainingEst": 892 {'}'}
                   </div>
-                  <div className="mt-4 flex items-center gap-2 border-t border-line/60 pt-3 text-[11px] font-semibold text-faint">
-                    <span>原文 1,039,898 B</span>
-                    <ChevronRight size={12} className="text-emerald-300" />
-                    <span className="text-emerald-300">进入上下文 393 B</span>
-                  </div>
+                </div>
+
+                <div className="border-t border-line px-4 py-4">
+                  <CompressionBar raw="1,039,898 B" ctx="393 B" saved="99.96%" label="本次调用" />
                 </div>
               </div>
             </div>
           </Reveal>
-
-          {/* stats */}
-          <div className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-3 lg:grid-cols-4">
-            {STATS.map((s, i) => (
-              <Reveal key={s.label} delay={i * 80}>
-                <div className="card-hover h-full rounded-2xl border border-line bg-panel/60 p-5 text-center">
-                  <div className="font-mono text-xl font-bold text-white sm:text-2xl">
-                    {s.value}
-                  </div>
-                  <div className="mt-2 text-[13px] font-semibold text-dim">{s.label}</div>
-                  <div className="mt-1 text-[11px] text-faint">{s.sub}</div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        {/* agent marquee */}
-        <div className="relative border-y border-line/60 bg-ink-2/60 py-4">
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-ink to-transparent"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-ink to-transparent"
-            aria-hidden="true"
-          />
-          <div className="flex overflow-hidden">
-            <div className="animate-marquee flex shrink-0 items-center gap-10 pr-10">
-              {marquee.map((name, i) => (
-                <span key={`${name}-${i}`} className="flex items-center gap-10 whitespace-nowrap">
-                  <span className="text-sm font-bold tracking-wide text-dim/90">{name}</span>
-                  <span className="h-1 w-1 rounded-full bg-emerald-400/60" />
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="mt-3 text-center text-[11px] tracking-wider text-faint">
-            同一套 hooks · MCP 工具 · skills — 11 款智能体原生接入
-          </p>
         </div>
       </section>
 
-      {/* ================= WHY / HOW ================= */}
-      <section className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+      {/* ================= STATS + AGENTS ================= */}
+      <section className="border-b border-line">
+        <div className="wrap">
+          <div className="grid grid-cols-2 lg:grid-cols-4">
+            {STATS.map((s, i) => (
+              <div
+                key={s.label}
+                className={`py-7 lg:px-6 ${
+                  i > 0 ? 'border-line sm:border-l' : ''
+                } ${i > 1 ? 'border-t border-line sm:border-t-0' : ''} ${
+                  i === 2 ? 'sm:border-l-0 lg:border-l' : ''
+                } ${i % 2 === 1 ? 'pl-5 sm:pl-6' : ''}`}
+              >
+                <div className="font-mono text-[16px] leading-tight font-medium tracking-[-0.03em] whitespace-nowrap text-text sm:text-[19px] lg:text-[20px]">
+                  {s.value}
+                </div>
+                <div className="mt-2 text-[12.5px] leading-5 text-dim">{s.label}</div>
+                <div className="mt-1 font-mono text-[10px] text-faint">{s.sub}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-5">
+            <span className="font-mono text-[10.5px] tracking-[0.12em] text-faint uppercase">
+              11 款智能体
+            </span>
+            <span className="hidden h-3 w-px bg-line sm:block" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+              {AGENT_NAMES.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => navigate('agents')}
+                  className="text-[12px] text-dim transition-colors hover:text-mint"
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('agents')}
+              className="ml-auto inline-flex items-center gap-1 font-mono text-[10.5px] text-mint transition-colors hover:text-mint-soft"
+            >
+              查看适配 <ArrowRight size={11} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= HOW IT WORKS ================= */}
+      <section className="wrap py-20">
         <SectionHead
+          index="02"
           eyebrow="工作原理"
-          title={
-            <>
-              一次调用，<span className="text-gradient">五步旅程</span>
-            </>
+          title="一次调用，五步旅程"
+          desc="以跑测试为例：你的规则最先，大输出进本机索引，chat 只拿短回复。"
+          action={
+            <Button size="sm" onClick={() => navigate('docs/how-it-works-overview')}>
+              深入工作原理 <ArrowUpRight size={13} />
+            </Button>
           }
-          desc="以跑测试为例看插件如何工作：你的规则最先、大输出进本机索引、chat 只拿短回复。"
         />
 
-        <div className="relative mt-14 grid gap-4 md:grid-cols-5">
-          <div
-            className="absolute top-8 right-[10%] left-[10%] hidden h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent md:block"
-            aria-hidden="true"
-          />
-          {[
-            { n: '01', t: '智能体调用', d: 'Bash 运行 npm test，输出 61.4 KB。' },
-            { n: '02', t: 'PreToolUse', d: '先读你的 deny 规则，再转发沙箱。' },
-            { n: '03', t: '沙箱运行', d: '本机以你的身份跑完，拿到 61.4 KB。' },
-            { n: '04', t: '索引落盘', d: '完整输出切块进 context.db（FTS5）。' },
-            { n: '05', t: '短回复', d: '智能体只读 0.4 KB：摘要 + 搜索提示。' },
-          ].map((s, i) => (
-            <Reveal key={s.n} delay={i * 90}>
-              <div className="card-hover relative h-full rounded-2xl border border-line bg-panel/70 p-5 text-center">
-                <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-400/10 font-mono text-xs font-bold text-emerald-200">
-                  {s.n}
-                </div>
-                <h3 className="mt-4 text-sm font-bold text-white">{s.t}</h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-dim">{s.d}</p>
+        <div className="mt-10 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+          {STEPS.map((s, i) => (
+            <div key={s.t} className="bg-ink p-5">
+              <div className="font-mono text-[10px] tracking-[0.12em] text-faint">
+                STEP 0{i + 1}
               </div>
-            </Reveal>
+              <h3 className="mt-4 text-[13.5px] font-semibold text-text">{s.t}</h3>
+              <p className="mt-1.5 text-[12.5px] leading-6 text-dim">{s.d}</p>
+            </div>
           ))}
         </div>
 
-        <Reveal delay={120} className="mx-auto mt-10 max-w-3xl">
-          <div className="rounded-2xl border border-line bg-panel/50 p-6 text-center">
-            <p className="text-sm leading-relaxed text-dim">
-              测试运行这一行在基准里是 <strong className="text-white">61.4 KB → 0.4 KB</strong>（5
-              次运行中位数）。 hook 出错时永远放行，智能体照常工作；你的权限层一层不少。
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('docs/how-it-works-overview')}
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-300 transition hover:text-emerald-200"
-            >
-              深入工作原理 <ArrowRight size={14} />
-            </button>
-          </div>
-        </Reveal>
+        <p className="mt-5 max-w-[70ch] text-[12.5px] leading-6 text-faint">
+          测试运行这一行在基准里是{' '}
+          <strong className="font-medium text-text">61.4 KB → 0.4 KB</strong>
+          （5 次运行中位数）。hook 出错时永远放行，智能体照常工作；你的权限层一层不少。
+        </p>
       </section>
 
       {/* ================= FEATURES ================= */}
-      <section className="border-y border-line/60 bg-ink-2/50">
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+      <section className="border-y border-line bg-ink-2">
+        <div className="wrap py-20">
           <SectionHead
+            index="03"
             eyebrow="插件能力 · Engine"
-            title={
-              <>
-                为智能体减负的<span className="text-gradient">六件事</span>
-              </>
-            }
+            title="为智能体减负的六件事"
             desc="全部在本机运行：沙箱、索引、零遥测、抗压缩、规则优先、毫秒诊断。"
+            action={
+              <Button size="sm" onClick={() => navigate('docs/engine-tools')}>
+                九个工具参考 <ArrowUpRight size={13} />
+              </Button>
+            }
           />
 
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-x-12 md:grid-cols-2">
             {FEATURES.map((f, i) => (
-              <Reveal key={f.title} delay={(i % 3) * 90}>
-                <button
-                  type="button"
-                  onClick={() => navigate(f.path)}
-                  className="card-hover group h-full w-full rounded-2xl border border-line bg-panel/70 p-6 text-left"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/25 bg-emerald-400/10 text-emerald-300 transition group-hover:scale-105">
-                    <f.icon size={20} />
-                  </div>
-                  <h3 className="mt-5 text-base font-bold text-white">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-dim">{f.desc}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
-                    阅读文档{' '}
-                    <ArrowRight size={12} className="transition group-hover:translate-x-0.5" />
+              <button
+                key={f.title}
+                type="button"
+                onClick={() => navigate(f.path)}
+                className="group flex items-start gap-4 border-t border-line py-5 text-left"
+              >
+                <span className="mt-0.5 font-mono text-[10.5px] text-faint">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <f.icon size={17} className="mt-0.5 shrink-0 text-mint" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13.5px] font-semibold text-text transition-colors group-hover:text-mint">
+                    {f.title}
                   </span>
-                </button>
-              </Reveal>
+                  <span className="mt-1.5 block text-[12.5px] leading-6 text-dim">{f.desc}</span>
+                </span>
+                <ArrowUpRight
+                  size={14}
+                  className="mt-1 shrink-0 text-faint opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+                />
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ================= INSTALL STRIP ================= */}
-      <section className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
-          <Reveal>
-            <div className="text-[11px] font-bold uppercase tracking-[0.28em] text-emerald-300/90">
-              安装
-            </div>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+      {/* ================= INSTALL ================= */}
+      <section className="wrap py-20">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
+          <div>
+            <Eyebrow index="04">安装</Eyebrow>
+            <h2 className="mt-4 text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.025em] sm:text-[2rem]">
               每款智能体，
-              <span className="text-gradient">用自己的命令</span>
+              <br />
+              用自己的命令
             </h2>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-dim">
+            <p className="mt-4 max-w-[50ch] text-[13.5px] leading-7 text-dim">
               Claude Code 用插件市场命令，Pi 用{' '}
-              <code className="font-mono text-emerald-200">pi install</code>， 其余通用 npm +
-              setup。重启后运行 <code className="font-mono text-emerald-200">/ctx-doctor</code>，
-              每项检查打印 PASS 或修复命令。需要 Node 24.15+（Windows 另装 Git for Windows）。
+              <code className="rounded-[3px] bg-white/5 px-1 py-0.5 font-mono text-[12px] text-mint-soft">
+                pi install
+              </code>
+              ，其余通用 npm + setup。重启后运行{' '}
+              <code className="rounded-[3px] bg-white/5 px-1 py-0.5 font-mono text-[12px] text-mint-soft">
+                /ctx-doctor
+              </code>
+              ，每项检查打印 PASS 或修复命令。
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-dim">
+
+            <ul className="mt-7 space-y-3 border-t border-line pt-6">
               {[
                 'setup 同时是修复工具：先备份、再执行，失败自动回滚',
                 'CI 在三平台为全部 11 款验证 setup / doctor / hook / MCP 握手',
-                '智能体标签页可切换查看每款的安装、检查、更新与卸载命令',
+                '智能体页可切换查看每款的安装、检查、更新与卸载命令',
               ].map((t) => (
-                <li key={t} className="flex gap-2">
-                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-300" />
+                <li key={t} className="flex gap-2.5 text-[12.5px] leading-6 text-dim">
+                  <Check size={14} className="mt-1 shrink-0 text-mint" />
                   <span>{t}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => navigate('docs/engine-install')}
-                className="btn-primary"
-              >
-                查看全部安装命令 <ArrowRight size={15} />
-              </button>
-              <button type="button" onClick={() => navigate('agents')} className="btn-ghost">
-                <Boxes size={15} className="text-emerald-300" /> 智能体总览
-              </button>
-            </div>
-          </Reveal>
 
-          <Reveal delay={120}>
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <Button variant="primary" onClick={() => navigate('docs/engine-install')}>
+                全部安装命令 <ArrowRight size={14} />
+              </Button>
+              <Button onClick={() => navigate('agents')}>智能体总览</Button>
+            </div>
+          </div>
+
+          <div>
             <CodeBlock
-              label="claude-code · 安装"
+              label="claude-code · install"
               code={`# Claude Code
 claude plugin marketplace add mksglu/context-mode
 claude plugin install context-mode@context-mode
@@ -468,189 +424,170 @@ claude plugin install context-mode@context-mode
 npm i -g context-mode
 context-mode setup`}
             />
-            <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+            <div className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-[4px] border border-line bg-line">
               {[
                 { k: '数据位置', v: '~/.context-mode' },
                 { k: '遥测', v: '零' },
-                { k: '许可证', v: 'ELv2 · 永久免费' },
+                { k: '许可证', v: 'ELv2' },
               ].map((x) => (
-                <div key={x.k} className="rounded-xl border border-line bg-panel/60 px-3 py-3">
-                  <div className="text-[10px] font-bold tracking-wider text-faint">{x.k}</div>
-                  <div className="mt-1 truncate font-mono text-[12px] font-bold text-white">
-                    {x.v}
+                <div key={x.k} className="bg-ink px-3.5 py-3">
+                  <div className="font-mono text-[9.5px] tracking-[0.1em] text-faint uppercase">
+                    {x.k}
                   </div>
+                  <div className="mt-1 truncate font-mono text-[11.5px] text-text">{x.v}</div>
                 </div>
               ))}
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ================= GATEWAY ================= */}
-      <section className="border-y border-line/60 bg-ink-2/50">
-        <div className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-          <div
-            className="pointer-events-none absolute top-0 left-1/2 h-72 w-[640px] -translate-x-1/2 rounded-full bg-indigo-500/10 blur-[110px]"
-            aria-hidden="true"
-          />
-          <div className="relative">
-            <SectionHead
-              eyebrow="可选服务 · Gateway"
-              title={
-                <>
-                  同一个想法，<span className="text-gradient">扩展到整段对话</span>
-                </>
-              }
-              desc="网关是独立的托管服务（有账号与订阅）：Recall、Memory、Protect、Skills 与逐请求成本视图。插件始终免费且本地，网关处理发往模型的请求，各做各的一部分。"
-            />
-
-            <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {GATEWAY_FEATURES.map((f, i) => (
-                <Reveal key={f.title} delay={i * 80}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(f.path)}
-                    className="card-hover group h-full w-full rounded-2xl border border-line bg-panel/70 p-6 text-left"
-                  >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-400/10 text-indigo-300 transition group-hover:scale-105">
-                      <f.icon size={20} />
-                    </div>
-                    <h3 className="mt-5 text-base font-bold text-white">{f.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-dim">{f.desc}</p>
-                  </button>
-                </Reveal>
-              ))}
-            </div>
-
-            <Reveal delay={140} className="mt-10">
-              <div className="glass mx-auto flex max-w-4xl flex-col items-center justify-between gap-5 rounded-2xl border border-line px-7 py-6 sm:flex-row">
-                <div className="flex items-center gap-3">
-                  <Cloud size={22} className="shrink-0 text-indigo-300" />
-                  <p className="text-sm leading-relaxed text-dim">
-                    <strong className="text-white">免费额度先试：</strong>
-                    每月 10,000 次请求、全功能、不绑卡。接一条命令即可：
-                    <code className="ml-2 rounded bg-white/5 px-2 py-0.5 font-mono text-[12px] text-emerald-200">
-                      npx @context-mode/cli
-                    </code>
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('docs/gateway-quick-start')}
-                  className="flex shrink-0 items-center gap-2 rounded-xl border border-indigo-400/40 bg-indigo-400/10 px-5 py-2.5 text-sm font-bold text-indigo-200 transition hover:bg-indigo-400/20"
-                >
-                  网关快速开始 <ArrowRight size={14} />
-                </button>
-              </div>
-            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* ================= BENCH PREVIEW ================= */}
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+      {/* ================= GATEWAY ================= */}
+      <section className="border-y border-line bg-ink-2">
+        <div className="wrap py-20">
+          <SectionHead
+            index="05"
+            eyebrow="可选服务 · Gateway"
+            title="同一个想法，扩展到整段对话"
+            desc="网关是独立的托管服务，有账号与订阅：Recall、Memory、Protect、Skills 与逐请求成本视图。插件始终免费且本地。"
+            action={
+              <Button size="sm" onClick={() => navigate('docs/gateway-quick-start')}>
+                网关快速开始 <ArrowUpRight size={13} />
+              </Button>
+            }
+          />
+
+          <div className="mt-9 grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2">
+            {GATEWAY_FEATURES.map((f) => (
+              <button
+                key={f.title}
+                type="button"
+                onClick={() => navigate(f.path)}
+                className="group bg-panel p-5 text-left transition-colors hover:bg-raise"
+              >
+                <div className="flex items-center justify-between">
+                  <f.icon size={17} className="text-mint" />
+                  <ArrowUpRight
+                    size={14}
+                    className="text-faint opacity-0 transition group-hover:opacity-100"
+                  />
+                </div>
+                <h3 className="mt-4 text-[13.5px] font-semibold text-text">{f.title}</h3>
+                <p className="mt-1.5 text-[12.5px] leading-6 text-dim">{f.desc}</p>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-3 flex flex-col items-start justify-between gap-4 rounded-[6px] border border-line bg-ink px-5 py-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <Cloud size={17} className="mt-0.5 shrink-0 text-mint" />
+              <p className="text-[12.5px] leading-6 text-dim">
+                <strong className="font-medium text-text">免费额度先试：</strong>
+                每月 10,000 次请求、全功能、不绑卡。接一条命令即可：
+                <code className="ml-1.5 rounded-[3px] bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-mint-soft">
+                  npx @context-mode/cli
+                </code>
+              </p>
+            </div>
+            <Button size="sm" onClick={() => navigate('docs/gateway-quick-start')}>
+              连接网关
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= BENCHMARKS ================= */}
+      <section className="wrap py-20">
         <SectionHead
+          index="06"
           eyebrow="基准测试"
-          title={
-            <>
-              数字要能<span className="text-gradient">自己跑出来</span>
-            </>
-          }
+          title="数字要能自己跑出来"
           desc="逐工具输出的真实对比：原始体积 vs 进入上下文体积，5 次运行中位数，原始文件与复现命令齐全。"
+          action={
+            <Button size="sm" onClick={() => navigate('benchmarks')}>
+              完整基准 <ArrowUpRight size={13} />
+            </Button>
+          }
         />
 
-        <Reveal
-          delay={100}
-          className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-2xl border border-line bg-panel/60"
-        >
-          <table className="w-full text-left text-sm">
+        <Panel className="mt-9 overflow-hidden">
+          <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-line bg-ink-2/70 text-[11px] tracking-wider text-faint">
-                <th className="px-5 py-3.5 font-bold" scope="col">
+              <tr className="border-b border-line font-mono text-[10px] tracking-[0.1em] text-faint uppercase">
+                <th className="px-4 py-3 font-medium sm:px-5" scope="col">
                   工具输出
                 </th>
-                <th className="hidden px-5 py-3.5 font-bold sm:table-cell" scope="col">
+                <th className="hidden px-5 py-3 font-medium sm:table-cell" scope="col">
                   原始
                 </th>
-                <th className="px-5 py-3.5 font-bold" scope="col">
+                <th className="px-4 py-3 font-medium sm:px-5" scope="col">
                   进入上下文
                 </th>
-                <th className="px-5 py-3.5 text-right font-bold" scope="col">
+                <th className="px-4 py-3 text-right font-medium sm:px-5" scope="col">
                   节省
                 </th>
               </tr>
             </thead>
             <tbody>
-              {[
-                ['JSON lint 报告', '281.8 KB', '0.6 KB', '99.8%'],
-                ['265 KB 网页 WebFetch', '265.4 KB', '0.4 KB', '99.8%'],
-                ['8.9 万字源文件 Read', '89.2 KB', '0.4 KB', '99.6%'],
-                ['测试运行 1,106 个测试', '61.4 KB', '0.4 KB', '99.3%'],
-                ['库文档（小输出）', '6.8 KB', '0.5 KB', '92.6%'],
-              ].map(([tool, raw, ctx, saved]) => (
-                <tr key={tool} className="border-b border-line/50 last:border-0">
-                  <td className="px-5 py-3.5 font-semibold text-white">{tool}</td>
-                  <td className="hidden px-5 py-3.5 font-mono text-[13px] text-dim sm:table-cell">
+              {BENCH_ROWS.map(([tool, raw, ctx, saved]) => (
+                <tr key={tool} className="border-b border-line-soft last:border-0">
+                  <td className="px-4 py-3.5 text-[12.5px] font-medium text-text sm:px-5">
+                    {tool}
+                  </td>
+                  <td className="hidden px-5 py-3.5 font-mono text-[11.5px] text-dim sm:table-cell">
                     {raw}
                   </td>
-                  <td className="px-5 py-3.5 font-mono text-[13px] text-emerald-300">{ctx}</td>
-                  <td className="px-5 py-3.5 text-right font-mono text-[13px] font-bold text-emerald-200">
-                    {saved}
+                  <td className="px-4 py-3.5 font-mono text-[11.5px] text-mint sm:px-5">{ctx}</td>
+                  <td className="px-4 py-3.5 text-right sm:px-5">
+                    <div className="flex items-center justify-end gap-2.5">
+                      <div className="hidden h-1 w-16 overflow-hidden rounded-full bg-raise sm:block">
+                        <div
+                          className="h-full bg-mint"
+                          style={{ width: saved }}
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <span className="font-mono text-[11.5px] font-medium text-mint">{saved}</span>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="flex flex-col items-start justify-between gap-3 border-t border-line bg-ink-2/50 px-5 py-4 sm:flex-row sm:items-center">
-            <p className="text-xs text-faint">
-              口径：字节 / 工具输出 · 2026-11-01 · M1 Pro · Node 26.8.1 · 中位数 5 次
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 font-mono text-[10px] text-faint sm:px-5">
+            <span>字节 / 工具输出 · 2026-11-01 · M1 Pro · 中位数 5 次</span>
             <button
               type="button"
               onClick={() => navigate('benchmarks')}
-              className="flex items-center gap-1.5 text-sm font-bold text-emerald-300 transition hover:text-emerald-200"
+              className="inline-flex items-center gap-1 text-mint transition-colors hover:text-mint-soft"
             >
-              完整基准与复现命令 <ArrowRight size={14} />
+              复现命令 <ArrowRight size={11} />
             </button>
           </div>
-        </Reveal>
+        </Panel>
       </section>
 
       {/* ================= CTA ================= */}
-      <section className="relative border-t border-line/60 bg-ink-2/60">
-        <div className="hero-grid absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="relative mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
-          <Reveal>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/10">
-              <Cpu size={26} className="text-emerald-300" />
-            </div>
-            <h2 className="mt-7 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              两分钟，<span className="text-gradient">装好插件</span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-dim">
-              复制一条命令，重启你的智能体，贴一条提示词——亲眼看到 1 MB 输出变成 393 B。
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <button type="button" onClick={() => navigate('docs/try-it')} className="btn-primary">
-                <FileSearch size={16} /> 先试一条提示词
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('docs/engine-install')}
-                className="btn-ghost"
-              >
-                <Wrench size={16} className="text-emerald-300" /> 完整安装指南
-              </button>
-            </div>
-            <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-faint">
-              <Globe size={12} /> 36K Star · 约 110 万次 npm 下载 · 曾登 Hacker News 首页与 GitHub
-              Trending
-            </p>
-            <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-faint">
-              <Zap size={12} className="text-emerald-300/70" /> 本站由 Vite+（vite-plus）+ React 19
-              + Tailwind CSS 4 驱动
-            </p>
-          </Reveal>
+      <section className="border-t border-line bg-ink-2">
+        <div className="wrap py-20 text-center">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-[4px] border border-mint/25 bg-mint/[0.06]">
+            <Zap size={18} className="text-mint" />
+          </div>
+          <h2 className="mt-6 text-[1.9rem] leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-[2.4rem]">
+            两分钟，装好插件
+          </h2>
+          <p className="mx-auto mt-3 max-w-[46ch] text-[13.5px] leading-7 text-dim">
+            复制一条命令，重启你的智能体，贴一条提示词——亲眼看到 1 MB 输出变成 393 B。
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+            <Button variant="primary" onClick={() => navigate('docs/try-it')}>
+              先试一条提示词 <ArrowRight size={14} />
+            </Button>
+            <Button onClick={() => navigate('docs/engine-install')}>完整安装指南</Button>
+          </div>
+          <p className="mt-7 font-mono text-[10.5px] leading-5 text-faint">
+            36K Star · 约 110 万次 npm 下载 · Hacker News 首页与 GitHub Trending
+          </p>
         </div>
       </section>
     </div>

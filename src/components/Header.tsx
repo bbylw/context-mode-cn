@@ -1,7 +1,8 @@
-import { BookOpen, Menu, Search, X } from 'lucide-react';
-import { GithubIcon } from './icons';
+import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { navigate, type Route } from '../lib/router';
+import { Button } from './ui';
+import { GithubIcon } from './icons';
 import { Logo } from './Logo';
 
 const SearchDialog = lazy(() =>
@@ -11,8 +12,8 @@ const SearchDialog = lazy(() =>
 const NAV: { label: string; path: string; kind: Route['kind'] }[] = [
   { label: '文档', path: 'docs', kind: 'doc' },
   { label: '智能体', path: 'agents', kind: 'agents' },
-  { label: '九个工具', path: 'tools', kind: 'tools' },
-  { label: '基准测试', path: 'benchmarks', kind: 'benchmarks' },
+  { label: '工具', path: 'tools', kind: 'tools' },
+  { label: '基准', path: 'benchmarks', kind: 'benchmarks' },
 ];
 
 export function Header({ route }: { route: Route }) {
@@ -23,18 +24,19 @@ export function Header({ route }: { route: Route }) {
 
   useEffect(() => {
     let raf = 0;
-    const onProgress = () => {
+    const onScroll = () => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+        setScrolled(window.scrollY > 8);
         raf = 0;
       });
     };
-    onProgress();
-    window.addEventListener('scroll', onProgress, { passive: true });
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', onProgress);
+      window.removeEventListener('scroll', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [route.path]);
@@ -45,23 +47,6 @@ export function Header({ route }: { route: Route }) {
       document.body.style.overflow = '';
     };
   }, [mobileOpen]);
-
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 12);
-        raf = 0;
-      });
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -81,21 +66,16 @@ export function Header({ route }: { route: Route }) {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
-          scrolled
-            ? 'glass border-b border-line/80 shadow-[0_8px_40px_rgba(0,0,0,0.45)]'
-            : 'border-b border-transparent'
+        className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-200 ${
+          scrolled || mobileOpen
+            ? 'border-line bg-ink/92 backdrop-blur-md'
+            : 'border-transparent bg-transparent'
         }`}
       >
-        <div
-          className="absolute inset-x-0 top-0 h-[2px] origin-left bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 transition-transform duration-100 ease-out"
-          style={{ transform: `scaleX(${progress})` }}
-          aria-hidden="true"
-        />
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="wrap flex h-14 items-center gap-4">
           <Logo />
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="主导航">
+          <nav className="ml-2 hidden h-14 items-center md:flex" aria-label="主导航">
             {NAV.map((item) => {
               const active = route.kind === item.kind;
               return (
@@ -103,67 +83,80 @@ export function Header({ route }: { route: Route }) {
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                    active
-                      ? 'bg-emerald-400/10 text-emerald-300'
-                      : 'text-dim hover:bg-white/5 hover:text-white'
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative flex h-14 items-center px-3.5 text-[13px] font-medium transition-colors ${
+                    active ? 'text-text' : 'text-dim hover:text-text'
                   }`}
                 >
                   {item.label}
+                  {active && (
+                    <span
+                      className="absolute inset-x-3.5 bottom-0 h-px bg-mint"
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden items-center gap-2 rounded-lg border border-line bg-panel/70 px-3 py-2 text-sm text-faint transition hover:border-emerald-400/40 hover:text-dim sm:flex"
+              className="flex h-8 items-center gap-2 rounded-[4px] border border-line px-2 text-faint transition-colors hover:border-[#3b3c43] hover:text-text sm:px-2.5"
               aria-label="搜索文档"
             >
-              <Search size={15} />
-              <span className="hidden lg:inline">搜索文档…</span>
-              <kbd className="hidden rounded border border-line bg-ink px-1.5 py-0.5 font-mono text-[10px] text-dim lg:inline">
-                ⌘K
-              </kbd>
+              <Search size={14} />
+              <span className="hidden font-mono text-[10.5px] tracking-wide lg:inline">
+                搜索 / ⌘K
+              </span>
             </button>
 
             <a
               href="https://github.com/mksglu/context-mode"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-2 rounded-lg border border-line bg-panel/70 px-3 py-2 text-sm font-semibold text-dim transition hover:border-emerald-400/40 hover:text-white sm:flex"
+              className="hidden h-8 w-8 items-center justify-center rounded-[4px] border border-line text-faint transition-colors hover:border-[#3b3c43] hover:text-text sm:flex"
+              aria-label="上游 GitHub 仓库"
             >
-              <GithubIcon size={16} />
-              <span className="hidden lg:inline">GitHub</span>
+              <GithubIcon size={15} />
             </a>
 
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
+              className="hidden sm:inline-flex"
               onClick={() => navigate('docs/engine-install')}
-              className="hidden items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 py-2 text-sm font-bold text-[#05070d] shadow-[0_6px_24px_rgba(52,211,153,0.35)] transition hover:brightness-110 md:flex"
             >
-              <BookOpen size={15} />
-              快速安装
-            </button>
+              安装插件
+            </Button>
 
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="rounded-lg border border-line bg-panel/70 p-2 text-dim md:hidden"
+              className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-line text-dim md:hidden"
               aria-label={mobileOpen ? '关闭菜单' : '打开菜单'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav"
             >
-              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+              {mobileOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
           </div>
         </div>
 
+        <div
+          className="absolute inset-x-0 bottom-0 h-px origin-left bg-mint/70"
+          style={{ transform: `scaleX(${progress})` }}
+          aria-hidden="true"
+        />
+
         {mobileOpen && (
-          <div id="mobile-nav" className="glass border-t border-line/70 px-4 py-3 md:hidden">
-            <div className="flex flex-col gap-1">
+          <div
+            id="mobile-nav"
+            className="absolute inset-x-0 top-full h-[calc(100dvh-56px)] overflow-y-auto border-t border-line bg-ink px-5 py-4 md:hidden"
+          >
+            <nav className="flex flex-col" aria-label="移动导航">
               {NAV.map((item) => (
                 <button
                   key={item.path}
@@ -172,32 +165,65 @@ export function Header({ route }: { route: Route }) {
                     navigate(item.path);
                     setMobileOpen(false);
                   }}
-                  className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-dim transition hover:bg-white/5 hover:text-white"
+                  aria-current={route.kind === item.kind ? 'page' : undefined}
+                  className={`flex items-center justify-between border-b border-line-soft py-3 text-left text-[14px] ${
+                    route.kind === item.kind ? 'text-mint' : 'text-dim'
+                  }`}
                 >
                   {item.label}
+                  <span className="font-mono text-[10px] text-faint">/{item.path}</span>
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchOpen(true);
-                  setMobileOpen(false);
-                }}
-                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-dim transition hover:bg-white/5 hover:text-white"
-              >
-                <Search size={15} /> 搜索文档
-              </button>
-              <button
-                type="button"
+            </nav>
+            <div className="mt-4 flex gap-2">
+              <Button
+                variant="primary"
+                className="flex-1"
                 onClick={() => {
                   navigate('docs/engine-install');
                   setMobileOpen(false);
                 }}
-                className="mt-2 rounded-lg bg-gradient-to-r from-emerald-400 to-cyan-400 px-4 py-2.5 text-center text-sm font-bold text-[#05070d]"
               >
-                快速安装
-              </button>
+                安装插件
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={() => {
+                  setSearchOpen(true);
+                  setMobileOpen(false);
+                }}
+              >
+                搜索文档
+              </Button>
             </div>
+
+            <div className="mt-8 border-t border-line pt-4">
+              <p className="font-mono text-[10px] tracking-[0.12em] text-faint uppercase">
+                外部链接
+              </p>
+              <div className="mt-3 flex flex-col gap-2.5">
+                <a
+                  href="https://github.com/mksglu/context-mode"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between text-[13px] text-dim"
+                >
+                  GitHub <ArrowUpRight size={13} className="text-faint" />
+                </a>
+                <a
+                  href="https://contextmode.ai/docs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between text-[13px] text-dim"
+                >
+                  英文文档 <ArrowUpRight size={13} className="text-faint" />
+                </a>
+              </div>
+            </div>
+
+            <p className="mt-8 font-mono text-[10px] text-faint">
+              免费 · 本地 · 零遥测 · 11 款智能体
+            </p>
           </div>
         )}
       </header>

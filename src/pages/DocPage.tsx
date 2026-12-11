@@ -1,41 +1,10 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Check,
-  Copy,
-  ExternalLink,
-  FileText,
-  ListTree,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, FileText, ListTree } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DocPage as DocPageT } from '../content/types';
 import { navNeighbors } from '../lib/nav';
 import { renderMarkdown } from '../lib/md';
 import { navigate } from '../lib/router';
-
-function CopyPrompt({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* ignore */
-    }
-  };
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className="flex items-center gap-1.5 rounded-lg border border-line bg-panel/80 px-3 py-1.5 text-xs font-semibold text-dim transition hover:border-emerald-400/40 hover:text-white"
-    >
-      {copied ? <Check size={13} className="text-emerald-300" /> : <Copy size={13} />}
-      {copied ? '已复制' : '复制提示词'}
-    </button>
-  );
-}
+import { CopyButton } from '../components/ui';
 
 export function DocContent({ page }: { page: DocPageT }) {
   const articleRef = useRef<HTMLDivElement>(null);
@@ -60,8 +29,8 @@ export function DocContent({ page }: { page: DocPageT }) {
     return () => root.removeEventListener('click', onClick);
   }, []);
 
-  // 当前可视标题高亮
   const tocHeadings = rendered.toc.filter((h) => h.level <= 3);
+
   useEffect(() => {
     const root = articleRef.current;
     if (!root || tocHeadings.length === 0) return;
@@ -74,7 +43,7 @@ export function DocContent({ page }: { page: DocPageT }) {
           if (e.isIntersecting) setActiveId((e.target as HTMLElement).id);
         }
       },
-      { rootMargin: '-80px 0px -70% 0px', threshold: 0 },
+      { rootMargin: '-76px 0px -70% 0px', threshold: 0 },
     );
     headings.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -86,107 +55,64 @@ export function DocContent({ page }: { page: DocPageT }) {
   })();
 
   return (
-    <div className="w-full pt-28 pb-24">
-      <div className="grid gap-10 xl:grid-cols-[210px_minmax(0,1fr)_200px]">
-        {/* ---------- 左侧目录（宽屏） ---------- */}
-        <aside className="hidden xl:block">
-          <div className="sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto pr-2">
-            <p className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-faint">
-              <ListTree size={13} /> 本页目录
+    <div className="pt-24 pb-24">
+      <div className="grid gap-12 xl:grid-cols-[minmax(0,1fr)_196px]">
+        <article ref={articleRef} className="min-w-0 max-w-[760px]">
+          <header className="border-b border-line pb-7">
+            <p className="font-mono text-[10.5px] tracking-[0.12em] text-mint uppercase">
+              {page.group}
+              {page.featured && <span className="ml-2 text-faint">/ 精选</span>}
             </p>
-            {tocHeadings.length === 0 ? (
-              <p className="text-xs text-faint">（本页无小节标题）</p>
-            ) : (
-              <ul className="space-y-1.5 border-l border-line/70">
-                {tocHeadings.map((h) => (
-                  <li key={h.id} className={h.level === 3 ? 'ml-4' : ''}>
-                    <a
-                      href={`#${h.id}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        document
-                          .getElementById(h.id)
-                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                      className={`-ml-px block border-l-2 py-1 pl-3 text-[13px] leading-snug transition ${
-                        activeId === h.id
-                          ? 'border-emerald-300 font-semibold text-emerald-200'
-                          : 'border-transparent text-dim hover:text-white'
-                      }`}
-                    >
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </aside>
-
-        {/* ---------- 正文 ---------- */}
-        <article ref={articleRef} className="min-w-0 w-full">
-          <header className="mb-10">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-emerald-400/30 bg-emerald-400/8 px-3 py-1 text-[11px] font-bold text-emerald-200">
-                {page.group}
-              </span>
-              {page.featured && (
-                <span className="rounded-full border border-cyan-400/30 bg-cyan-400/8 px-3 py-1 text-[11px] font-bold text-cyan-200">
-                  精选页
-                </span>
-              )}
-            </div>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-3 text-[1.85rem] leading-[1.15] font-semibold tracking-[-0.03em] text-balance text-text sm:text-[2.15rem]">
               {page.title}
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-dim">{page.desc}</p>
-            <button
-              type="button"
-              onClick={() => navigate('docs')}
-              className="mb-4 flex w-full items-center gap-2 rounded-xl border border-line bg-panel/70 px-4 py-3 text-sm font-semibold text-dim transition hover:border-emerald-400/40 hover:text-white lg:hidden"
-            >
-              <BookOpen size={16} className="text-emerald-300" /> 查看文档目录（全部文档）
-            </button>
+            <p className="mt-3 max-w-[62ch] text-[13.5px] leading-7 text-dim">{page.desc}</p>
+
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <span className="font-mono text-[12px] text-faint">/docs/{page.slug}</span>
-              {firstPrompt && <CopyPrompt text={firstPrompt} />}
+              <span className="font-mono text-[10.5px] text-faint">/docs/{page.slug}</span>
+              {firstPrompt && <CopyButton text={firstPrompt} label="复制提示词" />}
               <a
                 href="https://github.com/mksglu/context-mode"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs font-semibold text-faint transition hover:text-emerald-300"
+                className="inline-flex items-center gap-1 font-mono text-[10.5px] text-faint transition-colors hover:text-mint"
               >
-                上游仓库 <ExternalLink size={12} />
+                上游仓库 <ExternalLink size={10} />
               </a>
             </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('docs')}
+              className="mt-5 flex w-full items-center gap-2 rounded-[4px] border border-line px-3 py-2.5 text-[12.5px] text-dim transition-colors hover:border-[#3b3c43] hover:text-text lg:hidden"
+            >
+              <BookOpen size={14} className="text-mint" /> 查看全部文档目录
+            </button>
           </header>
 
           <div
-            className="prose-cn"
+            className="prose-cn mt-8"
             // 内容为本站自有 Markdown，已在渲染器内转义
             dangerouslySetInnerHTML={{ __html: rendered.html }}
           />
 
-          {/* 上/下一篇 */}
           <nav
-            className="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2"
+            className="mt-16 grid gap-3 border-t border-line pt-6 sm:grid-cols-2"
             aria-label="相邻页面"
           >
             {prev ? (
               <button
                 type="button"
                 onClick={() => navigate(`docs/${prev.slug}`)}
-                className="group rounded-2xl border border-line bg-panel/60 p-5 text-left transition hover:border-emerald-400/40"
+                className="group py-2 text-left"
               >
-                <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-faint">
-                  <ArrowLeft size={12} /> 上一篇
+                <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-faint uppercase">
+                  <ArrowLeft size={11} /> 上一篇
                 </span>
-                <span className="mt-2 block text-sm font-bold text-white group-hover:text-emerald-200">
+                <span className="mt-1.5 block text-[13px] font-medium text-text transition-colors group-hover:text-mint">
                   {prev.title}
                 </span>
-                <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-dim">
-                  {prev.group}
-                </span>
+                <span className="mt-0.5 block font-mono text-[10px] text-faint">{prev.group}</span>
               </button>
             ) : (
               <span />
@@ -195,43 +121,74 @@ export function DocContent({ page }: { page: DocPageT }) {
               <button
                 type="button"
                 onClick={() => navigate(`docs/${next.slug}`)}
-                className="group rounded-2xl border border-line bg-panel/60 p-5 text-right transition hover:border-emerald-400/40"
+                className="group py-2 text-left sm:text-right"
               >
-                <span className="flex items-center justify-end gap-1.5 text-[11px] font-bold tracking-wider text-faint">
-                  下一篇 <ArrowRight size={12} />
+                <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-faint uppercase sm:justify-end">
+                  下一篇 <ArrowRight size={11} />
                 </span>
-                <span className="mt-2 block text-sm font-bold text-white group-hover:text-emerald-200">
+                <span className="mt-1.5 block text-[13px] font-medium text-text transition-colors group-hover:text-mint">
                   {next.title}
                 </span>
-                <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-dim">
-                  {next.group}
-                </span>
+                <span className="mt-0.5 block font-mono text-[10px] text-faint">{next.group}</span>
               </button>
             )}
           </nav>
 
-          <p className="mt-10 flex items-center gap-2 text-xs text-faint">
-            <FileText size={13} />
-            内容依据上游 README 与 contextmode.ai/docs 整理；数字口径与日期见正文注记。
+          <p className="mt-10 flex flex-wrap items-center gap-2 font-mono text-[10px] text-faint">
+            <FileText size={11} />
+            内容依据上游 README 与 contextmode.ai/docs 整理
             <a
               href="https://contextmode.ai/docs"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-emerald-300/90 hover:text-emerald-200"
+              className="inline-flex items-center gap-1 text-mint/80 transition-colors hover:text-mint"
             >
-              英文原页 <ExternalLink size={11} />
+              英文原页 <ExternalLink size={10} />
             </a>
           </p>
         </article>
 
-        {/* ---------- 右侧：本页目录（中屏）/ 快速入口 ---------- */}
         <aside className="hidden xl:block">
-          <div className="sticky top-24 space-y-4">
-            <div className="rounded-2xl border border-line bg-panel/60 p-5">
-              <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-faint">
-                <BookOpen size={13} /> 快速入口
+          <div className="sticky top-14 space-y-7 py-1">
+            <div>
+              <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.12em] text-faint uppercase">
+                <ListTree size={11} /> 本页目录
               </p>
-              <ul className="mt-3 space-y-2 text-sm">
+              {tocHeadings.length === 0 ? (
+                <p className="mt-3 text-[11px] text-faint">（本页无小节标题）</p>
+              ) : (
+                <ul className="mt-2.5 border-l border-line">
+                  {tocHeadings.map((h) => (
+                    <li key={h.id}>
+                      <a
+                        href={`#${h.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          document
+                            .getElementById(h.id)
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                        className={`-ml-px block border-l py-1.5 text-[11.5px] leading-4 transition-colors ${
+                          h.level === 3 ? 'pl-5' : 'pl-3'
+                        } ${
+                          activeId === h.id
+                            ? 'border-mint text-mint'
+                            : 'border-transparent text-faint hover:text-dim'
+                        }`}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="border-t border-line pt-4">
+              <p className="font-mono text-[10px] tracking-[0.12em] text-faint uppercase">
+                快速入口
+              </p>
+              <ul className="mt-2.5 space-y-2">
                 {[
                   { label: '安装插件', path: 'docs/engine-install' },
                   { label: '试一试提示词', path: 'docs/try-it' },
@@ -243,30 +200,13 @@ export function DocContent({ page }: { page: DocPageT }) {
                     <button
                       type="button"
                       onClick={() => navigate(l.path)}
-                      className="text-dim transition hover:text-emerald-300"
+                      className="text-left text-[11.5px] text-dim transition-colors hover:text-mint"
                     >
                       {l.label}
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className="rounded-2xl border border-line bg-panel/60 p-5">
-              <p className="text-[11px] font-bold tracking-[0.18em] text-faint">本页信息</p>
-              <dl className="mt-3 space-y-2 text-[13px]">
-                <div className="flex justify-between">
-                  <dt className="text-faint">分组</dt>
-                  <dd className="font-semibold text-white">{page.group}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-faint">路径</dt>
-                  <dd className="font-mono text-[12px] text-emerald-200">/docs/{page.slug}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-faint">小节</dt>
-                  <dd className="font-semibold text-white">{tocHeadings.length} 节</dd>
-                </div>
-              </dl>
             </div>
           </div>
         </aside>

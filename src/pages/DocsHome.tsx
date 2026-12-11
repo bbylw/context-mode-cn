@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Compass, FileText } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Compass, FileText, Sparkles } from 'lucide-react';
 import { NAV_GROUPS } from '../lib/nav';
 import { NAV_META } from '../content/nav-meta';
 import { navigate } from '../lib/router';
@@ -12,81 +12,89 @@ const GROUP_INTRO: Record<string, string> = {
 
 export function DocsHome() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pt-28 pb-24 sm:px-6 lg:px-8">
-      <header className="max-w-3xl">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-emerald-300/90">
-          <BookOpen size={13} /> 文档
-        </div>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Context Mode <span className="text-gradient">文档中心</span>
+    <div className="pt-24 pb-24">
+      <header className="max-w-[720px]">
+        <p className="flex items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] text-mint uppercase">
+          <BookOpen size={12} /> 文档 / {NAV_META.length} 页
+        </p>
+        <h1 className="mt-4 text-[2rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance sm:text-[2.6rem]">
+          Context Mode 文档中心
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-dim">
+        <p className="mt-4 max-w-[58ch] text-[13.5px] leading-7 text-dim">
           本站文档依据上游 README（github.com/mksglu/context-mode）与 contextmode.ai/docs
-          结构化转述，共四组 {NAV_META.length} 页。 左侧选分组，右侧看页面；支持 ⌘K
+          结构化转述，共四组 {NAV_META.length} 页。左侧选分组， 右侧看页面；支持 ⌘K
           全文搜索与页内目录定位。
         </p>
         <div className="mt-6 flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => navigate('docs/overview')}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-2.5 text-sm font-bold text-[#05070d] transition hover:brightness-110"
+            className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-mint px-4 text-[12.5px] font-semibold text-ink transition-colors hover:bg-mint-soft"
           >
-            <Compass size={15} /> 从「是什么」开始
+            <Compass size={14} /> 从「是什么」开始
           </button>
           <button
             type="button"
             onClick={() => navigate('docs/engine-install')}
-            className="flex items-center gap-2 rounded-xl border border-line bg-panel/70 px-5 py-2.5 text-sm font-bold text-white transition hover:border-emerald-400/40"
+            className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-line px-4 text-[12.5px] font-semibold text-text transition-colors hover:border-[#3b3c43]"
           >
-            直达安装 <ArrowRight size={14} />
+            直达安装 <ArrowRight size={13} />
           </button>
         </div>
       </header>
 
-      <div className="mt-14 space-y-14">
-        {NAV_GROUPS.map((g) => (
+      <div className="mt-14 space-y-12">
+        {NAV_GROUPS.map((g, gi) => (
           <section key={g.name} aria-label={g.name}>
-            <div className="flex items-end justify-between gap-4 border-b border-line pb-4">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-5">
               <div>
-                <h2 className="text-xl font-extrabold text-white">{g.name}</h2>
-                <p className="mt-1 text-sm text-dim">{GROUP_INTRO[g.name] ?? ''}</p>
+                <h2 className="text-[16px] font-semibold tracking-tight text-text">
+                  <span className="mr-2.5 font-mono text-[10.5px] text-faint">
+                    {String(gi + 1).padStart(2, '0')}
+                  </span>
+                  {g.name}
+                </h2>
+                <p className="mt-1 text-[12.5px] text-dim">{GROUP_INTRO[g.name] ?? ''}</p>
               </div>
-              <span className="shrink-0 rounded-full border border-line bg-panel px-3 py-1 font-mono text-[11px] font-semibold text-faint">
-                {g.pages.length} 页
-              </span>
+              <span className="font-mono text-[10px] text-faint">{g.pages.length} PAGES</span>
             </div>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {g.pages.map((p) => (
+
+            <div className="mt-2 grid md:grid-cols-2 md:gap-x-10">
+              {g.pages.map((p, i) => (
                 <button
                   key={p.slug}
                   type="button"
                   onClick={() => navigate(`docs/${p.slug}`)}
-                  className="card-hover group rounded-2xl border border-line bg-panel/60 p-5 text-left"
+                  className="group flex items-start gap-3 border-b border-line-soft py-3.5 text-left"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 font-mono text-[11px] font-semibold text-faint">
-                      <FileText size={12} className="text-emerald-300/80" />
-                      /docs/{p.slug}
-                    </span>
-                    {p.featured && (
-                      <span className="flex items-center gap-1 rounded-full bg-emerald-400/12 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                        <Sparkles size={10} /> 精选
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="mt-3 text-[15px] font-bold text-white group-hover:text-emerald-100">
-                    {p.title}
-                  </h3>
-                  <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-dim">{p.desc}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-300">
-                    阅读 <ArrowRight size={12} className="transition group-hover:translate-x-0.5" />
+                  <span className="mt-0.5 w-5 shrink-0 font-mono text-[10px] text-faint">
+                    {String(i + 1).padStart(2, '0')}
                   </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="text-[13.5px] font-medium text-text transition-colors group-hover:text-mint">
+                        {p.title}
+                      </span>
+                      {p.featured && <Sparkles size={11} className="shrink-0 text-mint" />}
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 block text-[12px] leading-5 text-dim">
+                      {p.desc}
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    size={13}
+                    className="mt-1 shrink-0 text-faint opacity-0 transition group-hover:opacity-100"
+                  />
                 </button>
               ))}
             </div>
           </section>
         ))}
       </div>
+
+      <p className="mt-12 flex items-center gap-2 border-t border-line pt-5 font-mono text-[10.5px] text-faint">
+        <FileText size={12} /> 内容依据上游 README 与 contextmode.ai/docs 整理
+      </p>
     </div>
   );
 }
