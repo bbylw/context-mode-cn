@@ -1,5 +1,6 @@
-import { ArrowRight, BookOpen, Compass, FileText, Sparkles } from 'lucide-react';
-import { DOC_GROUPS } from '../content';
+import { ArrowRight, BookOpen, Compass, FileText } from 'lucide-react';
+import { NAV_GROUPS } from '../lib/nav';
+import { NAV_META } from '../content/nav-meta';
 import { navigate } from '../lib/router';
 
 const GROUP_INTRO: Record<string, string> = {
@@ -21,8 +22,8 @@ export function DocsHome() {
         </h1>
         <p className="mt-4 text-base leading-relaxed text-dim">
           本站文档依据上游 README（github.com/mksglu/context-mode）与 contextmode.ai/docs
-          结构化转述，共四组 {DOC_GROUPS.reduce((n, g) => n + g.pages.length, 0)} 页。
-          左侧选分组，右侧看页面；支持 ⌘K 全文搜索与页内目录定位。
+          结构化转述，共四组 {NAV_META.length} 页。 左侧选分组，右侧看页面；支持 ⌘K
+          全文搜索与页内目录定位。
         </p>
         <div className="mt-6 flex flex-wrap gap-2.5">
           <button
@@ -43,7 +44,7 @@ export function DocsHome() {
       </header>
 
       <div className="mt-14 space-y-14">
-        {DOC_GROUPS.map((g) => (
+        {NAV_GROUPS.map((g) => (
           <section key={g.name} aria-label={g.name}>
             <div className="flex items-end justify-between gap-4 border-b border-line pb-4">
               <div>

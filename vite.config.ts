@@ -5,6 +5,19 @@ import { defineConfig } from 'vite-plus';
 export default defineConfig({
   // GitHub Pages 自定义域部署在根路径，资产使用绝对路径
   base: '/',
+  build: {
+    // 文档正文按页懒加载：细粒度分块 + 长期缓存友好命名
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react')) return 'vendor-react';
+          if (id.includes('node_modules/lucide-react')) return 'vendor-icons';
+          return undefined;
+        },
+      },
+    },
+  },
   plugins: [react(), tailwindcss()],
   server: {
     host: '0.0.0.0',

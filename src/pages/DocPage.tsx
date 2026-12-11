@@ -9,7 +9,8 @@ import {
   ListTree,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { neighbors, type DocPage as DocPageT } from '../content';
+import type { DocPage as DocPageT } from '../content/types';
+import { navNeighbors } from '../lib/nav';
 import { renderMarkdown } from '../lib/md';
 import { navigate } from '../lib/router';
 
@@ -39,7 +40,7 @@ function CopyPrompt({ text }: { text: string }) {
 export function DocContent({ page }: { page: DocPageT }) {
   const articleRef = useRef<HTMLDivElement>(null);
   const rendered = useMemo(() => renderMarkdown(page.body), [page.body]);
-  const { prev, next } = neighbors(page.slug);
+  const { prev, next } = navNeighbors(page.slug);
   const [activeId, setActiveId] = useState<string>('');
 
   // 站内链接重写：把指向 docs 锚点的普通 <a> 转成 hash 路由跳转点击
@@ -88,7 +89,7 @@ export function DocContent({ page }: { page: DocPageT }) {
     <div className="w-full pt-28 pb-24">
       <div className="grid gap-10 xl:grid-cols-[210px_minmax(0,1fr)_200px]">
         {/* ---------- 左侧目录（宽屏） ---------- */}
-        <aside className="hidden">
+        <aside className="hidden xl:block">
           <div className="sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto pr-2">
             <p className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] text-faint">
               <ListTree size={13} /> 本页目录
@@ -139,6 +140,13 @@ export function DocContent({ page }: { page: DocPageT }) {
               {page.title}
             </h1>
             <p className="mt-3 text-base leading-relaxed text-dim">{page.desc}</p>
+            <button
+              type="button"
+              onClick={() => navigate('docs')}
+              className="mb-4 flex w-full items-center gap-2 rounded-xl border border-line bg-panel/70 px-4 py-3 text-sm font-semibold text-dim transition hover:border-emerald-400/40 hover:text-white lg:hidden"
+            >
+              <BookOpen size={16} className="text-emerald-300" /> 查看文档目录（全部文档）
+            </button>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <span className="font-mono text-[12px] text-faint">/docs/{page.slug}</span>
               {firstPrompt && <CopyPrompt text={firstPrompt} />}
@@ -196,7 +204,7 @@ export function DocContent({ page }: { page: DocPageT }) {
                   {next.title}
                 </span>
                 <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-dim">
-                  {next.desc}
+                  {next.group}
                 </span>
               </button>
             )}

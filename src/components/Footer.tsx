@@ -1,8 +1,14 @@
 import { ExternalLink, MessageCircle } from 'lucide-react';
 import { GithubIcon } from './icons';
-import { DOC_GROUPS } from '../content';
+import { NAV_META } from '../content/nav-meta';
 import { navigate } from '../lib/router';
 import { LogoMark } from './Logo';
+
+const GROUP_ORDER = ['快速开始', 'Engine 插件', 'Gateway 网关', '参考与评测'];
+const FOOTER_GROUPS = GROUP_ORDER.map((name) => ({
+  name,
+  pages: NAV_META.filter((p) => p.group === name),
+})).filter((g) => g.pages.length > 0);
 
 export function Footer() {
   return (
@@ -15,7 +21,7 @@ export function Footer() {
               <div className="leading-none">
                 <div className="text-sm font-extrabold text-white">Context Mode 中文站</div>
                 <div className="mt-1 text-[11px] tracking-[0.18em] text-emerald-300/80">
-                  CONTEXT-MODE.CN
+                  CONTEXT-MODE.NDJP.NET
                 </div>
               </div>
             </div>
@@ -50,7 +56,7 @@ export function Footer() {
             </div>
           </div>
 
-          {DOC_GROUPS.map((g) => (
+          {FOOTER_GROUPS.map((g) => (
             <div key={g.name}>
               <h4 className="text-xs font-bold tracking-[0.14em] text-faint">{g.name}</h4>
               <ul className="mt-4 space-y-2.5">

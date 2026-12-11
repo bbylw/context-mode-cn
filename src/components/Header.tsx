@@ -18,11 +18,25 @@ export function Header({ route }: { route: Route }) {
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 12);
+        raf = 0;
+      });
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [route.path]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -104,7 +118,9 @@ export function Header({ route }: { route: Route }) {
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               className="rounded-lg border border-line bg-panel/70 p-2 text-dim md:hidden"
-              aria-label="打开菜单"
+              aria-label={mobileOpen ? '关闭菜单' : '打开菜单'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav"
             >
               {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -112,7 +128,7 @@ export function Header({ route }: { route: Route }) {
         </div>
 
         {mobileOpen && (
-          <div className="glass border-t border-line/70 px-4 py-3 md:hidden">
+          <div id="mobile-nav" className="glass border-t border-line/70 px-4 py-3 md:hidden">
             <div className="flex flex-col gap-1">
               {NAV.map((item) => (
                 <button
@@ -152,7 +168,11 @@ export function Header({ route }: { route: Route }) {
         )}
       </header>
 
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

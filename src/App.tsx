@@ -1,25 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { ALL_PAGES, DOC_GROUPS, getPage } from './content';
+import type { DocPage as DocPageT } from './content/types';
+import { NAV_META } from './content/nav-meta';
+import { NAV_GROUPS } from './lib/nav';
 import { useHashRoute } from './lib/router';
-import { AgentsPage } from './pages/AgentsPage';
-import { BenchmarksPage } from './pages/BenchmarksPage';
-import { DocContent } from './pages/DocPage';
-import { DocsHome } from './pages/DocsHome';
-import { Home } from './pages/Home';
-import { ToolsPage } from './pages/ToolsPage';
+
+const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })));
+const AgentsPage = lazy(() =>
+  import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })),
+);
+const BenchmarksPage = lazy(() =>
+  import('./pages/BenchmarksPage').then((m) => ({ default: m.BenchmarksPage })),
+);
+const DocContent = lazy(() => import('./pages/DocPage').then((m) => ({ default: m.DocContent })));
+const DocsHome = lazy(() => import('./pages/DocsHome').then((m) => ({ default: m.DocsHome })));
+const ToolsPage = lazy(() => import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
 
 /** 文档区三级侧边栏：分组可折叠 + 当前页高亮（≥lg 显示）。 */
 function DocsSidebar({ currentSlug }: { currentSlug?: string }) {
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(DOC_GROUPS.map((g) => [g.name, true])),
+    Object.fromEntries(NAV_GROUPS.map((g) => [g.name, true])),
   );
 
   useEffect(() => {
     setOpen((prev) => {
       const next = { ...prev };
-      for (const g of DOC_GROUPS) {
+      for (const g of NAV_GROUPS) {
         if (g.pages.some((p) => p.slug === currentSlug)) next[g.name] = true;
       }
       return next;
@@ -34,7 +41,7 @@ function DocsSidebar({ currentSlug }: { currentSlug?: string }) {
 
   return (
     <nav className="space-y-1" aria-label="文档目录">
-      {DOC_GROUPS.map((g) => {
+      {NAV_GROUPS.map((g) => {
         const expanded = open[g.name] ?? true;
         return (
           <div key={g.name} className="pt-3 first:pt-0">
@@ -79,8 +86,33 @@ function DocsSidebar({ currentSlug }: { currentSlug?: string }) {
 }
 
 function DocsShell({ slug }: { slug?: string }) {
-  const page = slug ? getPage(slug) : undefined;
-  const activeSlug = page?.slug;
+  const meta = slug ? NAV_META.find((p) => p.slug === slug) : undefined;
+  const [page, setPage] = useState<DocPageT | null>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    if (!slug) {
+      setPage(null);
+      setMissing(false);
+      return;
+    }
+    setMissing(false);
+    import('./content')
+      .then((m) => {
+        if (!alive) return;
+        const found = m.getPage(slug);
+        if (found) setPage(found);
+        else {
+          setPage(null);
+          setMissing(true);
+        }
+      })
+      .catch(() => alive && setMissing(true));
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+  const activeSlug = meta?.slug;
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
@@ -114,23 +146,69 @@ function DocsShell({ slug }: { slug?: string }) {
   );
 }
 
-function usePageMeta(title: string, description: string) {
+const SITE = 'https://context-mode.ndjp.net';
+
+const PAGE_DESCS: Record<string, string> = {
+  overview: 'Context Mode 是什么：两个产品、一个理念，工具输出不进上下文窗口。',
+  'engine-install': '11 款智能体各自的安装命令、检查、更新与卸载，含 npm 通用方式。',
+  'engine-tools': '九个 ctx 工具参考：ctx_execute、ctx_search 等的参数、返回与示例。',
+  'engine-how-it-works': 'hooks、沙箱与索引如何协作，一次工具调用的完整旅程。',
+  'gateway-quick-start': '一条命令连接智能体到托管网关：登录、写配置、测试请求。',
+  'gateway-recall': 'Recall 让长会话零压缩：近期窗口 + 旧工作索引 + 归档检索。',
+  'gateway-memory': 'Memory 双时态记忆：每个事实两个时钟，跨会话跨智能体共享。',
+};
+
+function descFor(slug: string, title: string): string {
+  return PAGE_DESCS[slug] ?? `${title} · Context Mode 中文文档（安装、工具、网关与基准）。`;
+}
+
+function canonicalFor(route: { kind: string; slug?: string }): string {
+  switch (route.kind) {
+    case 'doc':
+      return route.slug ? `${SITE}/#/docs/${route.slug}` : `${SITE}/#/docs`;
+    case 'tools':
+      return `${SITE}/#/tools`;
+    case 'agents':
+      return `${SITE}/#/agents`;
+    case 'benchmarks':
+      return `${SITE}/#/benchmarks`;
+    default:
+      return `${SITE}/`;
+  }
+}
+
+function upsertMeta(selector: string, attr: 'name' | 'property', key: string, content: string) {
+  let el = document.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.content = content;
+}
+
+function usePageMeta(title: string, description: string, canonical: string) {
   useEffect(() => {
     document.title = title;
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'description';
-      document.head.appendChild(meta);
+    upsertMeta('meta[name="description"]', 'name', 'description', description);
+    upsertMeta('meta[property="og:title"]', 'property', 'og:title', title);
+    upsertMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonical);
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'canonical';
+      document.head.appendChild(link);
     }
-    meta.content = description;
-  }, [title, description]);
+    link.href = canonical;
+  }, [title, description, canonical]);
 }
 
 export default function App() {
   const route = useHashRoute();
   const page = useMemo(
-    () => (route.kind === 'doc' && route.slug ? getPage(route.slug) : undefined),
+    () =>
+      route.kind === 'doc' && route.slug ? NAV_META.find((x) => x.slug === route.slug) : undefined,
     [route],
   );
 
@@ -140,7 +218,7 @@ export default function App() {
         return page
           ? {
               title: `${page.title} · Context Mode 中文站`,
-              description: page.desc,
+              description: descFor(page.slug, page.title),
             }
           : {
               title: '文档 · Context Mode 中文站',
@@ -171,22 +249,30 @@ export default function App() {
     }
   }, [route.kind, page]);
 
-  usePageMeta(meta.title, meta.description);
+  usePageMeta(meta.title, meta.description, canonicalFor(route));
 
   return (
     <div className="min-h-screen bg-ink text-text">
+      <a href="#main" className="skip-link">
+        跳转到主要内容
+      </a>
       <Header route={route} />
-      <main>
-        {route.kind === 'home' && <Home />}
-        {route.kind === 'doc' && <DocsShell slug={route.slug} />}
-        {route.kind === 'tools' && <ToolsPage />}
-        {route.kind === 'agents' && <AgentsPage />}
-        {route.kind === 'benchmarks' && <BenchmarksPage />}
+      <main id="main">
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-7xl px-4 pt-40 pb-32 text-center sm:px-6 lg:px-8">
+              <p className="text-sm text-faint">正在加载页面…</p>
+            </div>
+          }
+        >
+          {route.kind === 'home' && <Home />}
+          {route.kind === 'doc' && <DocsShell slug={route.slug} />}
+          {route.kind === 'tools' && <ToolsPage />}
+          {route.kind === 'agents' && <AgentsPage />}
+          {route.kind === 'benchmarks' && <BenchmarksPage />}
+        </Suspense>
       </main>
       <Footer />
     </div>
   );
 }
-
-// 保留引用避免 tree-shaking 误判（文档计数由 DocsHome 使用）
-export const DOC_COUNT = ALL_PAGES.length;
