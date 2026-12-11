@@ -159,7 +159,7 @@ const PAGE_DESCS: Record<string, string> = {
 };
 
 function descFor(slug: string, title: string): string {
-  return PAGE_DESCS[slug] ?? `${title} · Context Mode 中文文档（安装、工具、网关与基准）。`;
+  return PAGE_DESCS[slug] ?? `${title} · Context Mode 文档（安装、工具、网关与基准）。`;
 }
 
 function canonicalFor(route: { kind: string; slug?: string }): string {
@@ -222,7 +222,7 @@ export default function App() {
             }
           : {
               title: '文档 · Context Mode',
-              description: 'Context Mode 中文文档：安装、工具、网关与基准。',
+              description: 'Context Mode 文档：安装、工具、网关与基准。',
             };
       case 'tools':
         return {
@@ -244,7 +244,7 @@ export default function App() {
         return {
           title: 'Context Mode — 让上下文只留答案',
           description:
-            '免费、本地运行的编码智能体插件：工具输出留在你的机器上，上下文只留答案。含完整中文文档与基准。',
+            '免费、本地运行的编码智能体插件：工具输出留在你的机器上，上下文只留答案。含完整文档与基准。',
         };
     }
   }, [route.kind, page]);

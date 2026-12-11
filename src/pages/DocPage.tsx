@@ -212,7 +212,7 @@ export function DocContent({ page }: { page: DocPageT }) {
 
           <p className="mt-10 flex items-center gap-2 text-xs text-faint">
             <FileText size={13} />
-            内容依据上游 README 与 contextmode.ai/docs 中文转述；数字口径与日期见正文注记。
+            内容依据上游 README 与 contextmode.ai/docs 整理；数字口径与日期见正文注记。
             <a
               href="https://contextmode.ai/docs"
               target="_blank"

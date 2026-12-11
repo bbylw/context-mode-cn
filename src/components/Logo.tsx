@@ -31,7 +31,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         </span>
         {!compact && (
           <span className="mt-1 block text-[11px] font-semibold tracking-[0.18em] text-emerald-300/90">
-            中文文档
+            文档
           </span>
         )}
       </span>

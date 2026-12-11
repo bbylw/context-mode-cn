@@ -79,8 +79,8 @@ export function Footer() {
         <div className="mt-12 flex flex-col gap-3 border-t border-line/70 pt-6 text-xs leading-relaxed text-faint md:flex-row md:items-center md:justify-between">
           <p>
             插件以 Elastic License
-            2.0（ELv2）发布，源码可得、永久免费。本站为中文转述，数字保留原始口径与日期，细节以
-            GitHub 与 contextmode.ai 为准。
+            2.0（ELv2）发布，源码可得、永久免费。本站数字保留原始口径与日期，细节以 GitHub 与
+            contextmode.ai 为准。
           </p>
           <p className="shrink-0 font-mono">36K Star · ~1.1M npm downloads</p>
         </div>

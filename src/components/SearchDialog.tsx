@@ -131,7 +131,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         >
           {query.trim() === '' ? (
             <div className="px-4 py-8 text-center text-sm text-faint">
-              输入关键词搜索全部中文文档（标题、分组与正文加权匹配，支持方向键与回车快速打开）。
+              输入关键词搜索全部文档（标题、分组与正文加权匹配，支持方向键与回车快速打开）。
             </div>
           ) : hits.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-faint">

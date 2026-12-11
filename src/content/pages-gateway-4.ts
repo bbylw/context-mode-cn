@@ -61,7 +61,7 @@ Claude Code 长会话、200K 窗口、Claude Opus 5.5、标价计费：每次会
 
 - 平台评测：https://contextmode.ai/benchmarks/platforms （逐任务 JSON 在同页链接）；
 - 长会话 A/B：https://contextmode.ai/benchmarks/recall/200k-r2/ab.json ；
-- 方法学与原始文件以 contextmode.ai/benchmarks 为准，本站为中文转述。
+- 方法学与原始文件以 contextmode.ai/benchmarks 为准，本站为文档化整理。
 `,
   },
   {

@@ -15,10 +15,10 @@ export function DocsHome() {
     <div className="mx-auto w-full max-w-7xl px-4 pt-28 pb-24 sm:px-6 lg:px-8">
       <header className="max-w-3xl">
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-emerald-300/90">
-          <BookOpen size={13} /> 中文文档
+          <BookOpen size={13} /> 文档
         </div>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Context Mode <span className="text-gradient">中文全文档</span>
+          Context Mode <span className="text-gradient">文档中心</span>
         </h1>
         <p className="mt-4 text-base leading-relaxed text-dim">
           本站文档依据上游 README（github.com/mksglu/context-mode）与 contextmode.ai/docs
